@@ -302,7 +302,10 @@ $('lists').addEventListener('click',e=>{if(stille||vent){e.preventDefault();e.st
 addEventListener('resize',()=>{if(cur&&!dragging)draw()});
 
 /* dialog */
-function ask(title,fields,opts={}){return new Promise(res=>{$('dh').textContent=title;$('df').replaceChildren(...fields.flatMap(f=>{const l=el('label','',f.l),i=el('input');l.htmlFor=i.id='f-'+f.k;i.value=f.v??'';if(f.type)i.type=f.type;if(f.mode)i.inputMode=f.mode;i.required=!f.opt;return[l,i]}));
+// trykk utenfor lukker, men ikke hvis noe er skrevet, og ikke hvis fingeren startet inne i vinduet
+for(const i of ['dlg','dd']){const d=$(i);let ute=false;const u=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+  d.addEventListener('pointerdown',e=>ute=u(e));d.addEventListener('click',e=>{if(ute&&u(e)&&![...d.querySelectorAll('input')].some(x=>x.value!==(x.dataset.v??'')))d.close();ute=false})}
+function ask(title,fields,opts={}){return new Promise(res=>{$('dh').textContent=title;$('df').replaceChildren(...fields.flatMap(f=>{const l=el('label','',f.l),i=el('input');l.htmlFor=i.id='f-'+f.k;i.value=i.dataset.v=f.v??'';if(f.type)i.type=f.type;if(f.mode)i.inputMode=f.mode;i.required=!f.opt;return[l,i]}));
   $('dsplit').hidden=!opts.split;$('ddel').hidden=!opts.del;$('dsplit').formNoValidate=$('ddel').formNoValidate=true;$('dsplit').textContent=opts.split||'';const d=$('dlg');d.returnValue='';d.onclose=()=>res({act:d.returnValue,v:Object.fromEntries(fields.map(f=>[f.k,$('f-'+f.k).value.trim()]))});d.showModal()})}
 const numv=x=>(x/100).toFixed(2).replace('.',',');
 async function editItem(id){const c=cur,x=id?R.get(c).items[id]:null,n=x?.q>1?x.q:2;
