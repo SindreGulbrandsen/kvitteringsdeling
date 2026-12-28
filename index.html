@@ -39,7 +39,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #stat{font-size:15px;font-weight:550}#stat:not(:empty){margin:8px 0}#tbox{padding-bottom:8px}
 #lists{padding:32px 0 calc(32px + env(safe-area-inset-bottom,0px))}#lists h2{font-size:18px;margin:0 0 10px}#lists ul{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:16px;overflow:hidden}
 #lists .hs{margin:10px 0 0;font-size:14px;color:var(--dim)}
-#open li,#done li{position:relative;overflow:hidden;background:var(--soft)}#lists #open button,#lists #done button{position:relative;background:var(--paper);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform:translateX(var(--dx,0px));transition:transform .32s var(--out),background .15s}#lists #open button:active,#lists #done button:active{background:var(--soft)}#lists li.drar button,#lists li.drar button:active{transition:none;background:var(--paper)}#lists li.ut button{transition:transform .22s cubic-bezier(.4,0,.7,.4);background:var(--paper)}
+#open li,#done li{position:relative;overflow:hidden;background:var(--soft)}#lists #open button,#lists #done button{position:relative;background:var(--paper);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform:translateX(var(--dx,0px));transition:transform .32s var(--out),background .15s}#lists #open button:active,#lists #done button:active{background:var(--soft)}#lists :is(#open,#done) li.drar button{transition:none;background:var(--paper)}#lists :is(#open,#done) li.ut button{transition:transform .22s cubic-bezier(.4,0,.7,.4);background:var(--paper)}
 #open li,#done li{transition:background .18s}
 #lists .bak{position:absolute;inset:0;display:flex;visibility:hidden;align-items:center;gap:8px;padding:0 18px;font-size:15px;font-weight:600;color:var(--dim);transition:color .18s}#lists .bak .ic{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
 #lists .aktiv .bak{visibility:visible}#lists .v .bak{flex-direction:row-reverse}#lists .bak>*{opacity:var(--k,0)}#lists .bak .ic{transform:scale(.8)}
@@ -97,10 +97,12 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #its li::before{content:"";position:absolute;inset:3px 8px;border-radius:5px 9px 6px 10px;background:var(--m,transparent);transform-origin:var(--from,left)}
 #its [data-o=s]{--m:var(--s);--from:right}#its [data-o=f]{--m:var(--f)}#its [data-o=i]{--m:var(--i)}
 #its li:not([data-o=u]) .p{color:var(--on)}
-#its li.new::before{animation:strek .32s var(--out)}@keyframes strek{from{transform:scaleX(var(--k0,0))}}
+#its li.new::before{animation:strek .32s var(--out)}@keyframes strek{from{transform:scaleX(0)}}
 #its li{isolation:isolate}#its li>i{position:absolute;inset:3px 8px;border-radius:5px 9px 6px 10px}#its li>.gml{z-index:-1}
-#its li>.ny{background:var(--i);transform:scaleX(var(--k,0));transform-origin:left}#its li>.ny.v{background:var(--s);transform-origin:right}#its li.myk>.ny{transition:transform .24s var(--out)}
-#its .p{transform:translateX(var(--dx,0px))}#its li.myk .p{transition:transform .24s var(--out)}#its .own{transition:opacity .15s}
+/* under sveip ligger raden og den nye fargen kant i kant, og begge følger fingeren */
+#its li.dr{overflow:hidden}#its .p,#its li.dr::before,#its li.dr::after{transform:translateX(var(--dx,0px))}#its li.dr .p{transition:none;will-change:transform}
+#its li>.ny{display:flex;align-items:center;justify-content:flex-end;padding:0 12px;background:var(--i);color:var(--on);font-style:normal;font-size:14px;font-weight:600;opacity:.6;transform:translateX(calc(var(--dx,0px) - 100% - 8px));transition:opacity .12s;will-change:transform}#its li>.ny.v{justify-content:flex-start;background:var(--s);transform:translateX(calc(var(--dx,0px) + 100% + 8px))}
+#its li.klar>.ny{opacity:1}#its li.myk .p,#its li.myk::before,#its li.myk::after,#its li.myk>.ny{transition:transform .28s var(--out)}
 #its li.on .p{font-weight:700}#its li.on::after{content:"";position:absolute;inset:3px 8px;border:2px solid var(--ink);border-radius:9px;pointer-events:none}
 #foot{padding-top:12px}#foot dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}#foot dt,#foot dd{margin:0}#foot dd{text-align:right}#foot .tot{font-weight:700;font-size:18px;padding-top:6px}
 #iadd{margin:10px 0 0 -10px}#opp{margin-top:20px;font-size:15px;color:var(--dim)}#opp p{margin:0 0 10px}#opp .q{background:var(--paper)}#rdel{display:block;margin:20px auto 0;color:var(--bad)}
@@ -238,27 +240,28 @@ function assign(ids,z){
   patch(cur,{items:now})}
 
 /* sveip: streken følger fingeren. Venstre er Sindre, høyre er Ida, som på knappene. */
-let down=null,mute=false;const LANG=80;
+let down=null,mute=false;const LANG=72;
 $('its').addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(!l||e.button||down||e.pointerType==='touch'&&(e.clientX<24||e.clientX>innerWidth-24))return;mute=false;down={l,id:l.dataset.i,x:e.clientX,y:e.clientY,pid:e.pointerId}});
 const rolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const gummi=(dx,maks)=>Math.sign(dx)*maks*(1-Math.exp(-Math.abs(dx)/maks/2)); // gir etter, men stadig mindre
+const gummi=(dx,maks)=>Math.sign(dx)*maks*(1-Math.exp(-Math.abs(dx)/maks)); // gir etter, men stadig mindre
 // farten i px/ms over de siste 80 ms, så et raskt lite sveip også teller
 const spor=(d,e)=>{(d.p??=[]).push([e.timeStamp,e.clientX]);while(d.p.length>2&&e.timeStamp-d.p[0][0]>80)d.p.shift()};
 const fart=(d,e)=>{const a=d.p?.[0],b=d.p?.at(-1);return a&&b[0]>a[0]&&e.timeStamp-b[0]<60?(b[1]-a[1])/(b[0]-a[0]):0};
-const slapp=(d,e,min)=>{const dx=e.clientX-d.x,f=fart(d,e);return e.type==='pointerup'&&(Math.abs(dx)>=min?f*dx>=0||Math.abs(f)<.3:Math.abs(dx)>45&&Math.abs(f)>.45&&f*dx>0)};
-addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.pid)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,l=down.l;
-  if(!dragging){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<=Math.abs(dy)){down=null;return}dragging=true;down.ny=el('i','ny');l.insertBefore(down.ny,l.querySelector('.p'));l.classList.remove('new')}
-  spor(down,e);const nær=Math.abs(dx)>=LANG,z=dx<0?'s':'i',o=R.get(cur)?.items[down.id]?.o;
-  if(nær!==!!down.nær){down.nær=nær;l.classList.add('myk');clearTimeout(down.t);down.t=setTimeout(()=>l.classList.remove('myk'),240)}
-  down.k=nær?1:Math.min(.6,Math.abs(dx)/l.offsetWidth*1.4);down.dx=gummi(dx,9);
-  down.ny.classList.toggle('v',dx<0);l.style.setProperty('--k',down.k);l.style.setProperty('--dx',down.dx+'px');
-  const w=l.querySelector('.own');w.textContent=nær?NAME[z]:NAME[o]||''});
-const up=e=>{if(!down||e.pointerId!==down.pid)return;const d=down,l=d.l;down=null;if(!dragging)return;dragging=null;mute=true;setTimeout(()=>mute=false,50);clearTimeout(d.t);
-  const z=e.clientX<d.x?'s':'i',x=R.get(cur)?.items[d.id],før=x?.o;
-  if(x&&slapp(d,e,LANG)&&før!==z){ls.set('sveipt','1');assign([d.id],z);const n=document.querySelector(`#its [data-i="${d.id}"]`);if(!n||rolig())return;
-    n.style.setProperty('--k0',d.k);n.classList.toggle('new',d.k<1);if('sfi'.includes(før)){const g=el('i','gml');g.style.background=`var(--${før})`;n.prepend(g);setTimeout(()=>g.remove(),340)}
-    n.querySelector('.p').animate([{transform:`translateX(${d.dx}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'});return}
-  l.classList.add('myk');l.style.setProperty('--k',0);l.style.setProperty('--dx','0px');l.querySelector('.own').textContent=NAME[før]||'';setTimeout(()=>{if(!down&&l.isConnected)draw()},rolig()?0:240)};
+const slapp=(d,e,min)=>{const dx=e.clientX-d.x,f=fart(d,e);return e.type==='pointerup'&&(Math.abs(dx)>=min?f*dx>=0||Math.abs(f)<.3:Math.abs(dx)>26&&Math.abs(f)>.35&&f*dx>0)};
+// avstanden regnes fra der draget begynte, så raden ikke hopper når det starter
+addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.pid)return;const l=down.l;
+  if(!dragging){const x=e.clientX-down.x,y=e.clientY-down.y;if(Math.hypot(x,y)<8)return;if(Math.abs(x)<=Math.abs(y)){down=null;return}dragging=true;down.x=e.clientX;down.ny=l.insertBefore(el('i','ny'),l.querySelector('.p'));l.classList.remove('new');l.classList.add('dr')}
+  spor(down,e);const dx=down.dx=e.clientX-down.x,z=dx<0?'s':'i';if(down.z!==z){down.z=z;down.ny.textContent=NAME[z];down.ny.classList.toggle('v',dx<0)}
+  l.classList.toggle('klar',Math.abs(dx)>=LANG);l.style.setProperty('--dx',dx+'px')});
+const up=e=>{if(!down||e.pointerId!==down.pid)return;const d=down,l=d.l;down=null;if(!dragging)return;dragging=null;mute=true;setTimeout(()=>mute=false,50);
+  const z=e.clientX<d.x?'s':'i',x=R.get(cur)?.items[d.id],før=x?.o,dx=d.dx||0;
+  if(x&&slapp(d,e,LANG)&&før!==z){ls.set('sveipt','1');assign([d.id],z);const n=document.querySelector(`#its [data-i="${d.id}"]`);if(!n)return;n.classList.remove('new');if(rolig())return;
+    // den nye fargen fortsetter inn fra der fingeren slapp, og teksten glir hjem
+    const o={duration:320,easing:'cubic-bezier(.16,1,.3,1)'},hjem=[{transform:`translateX(${dx}px)`},{transform:'none'}];n.classList.add('dr');
+    if('sfi'.includes(før)){const g=el('i','gml');g.style.background=`var(--${før})`;n.prepend(g);g.animate(hjem,o)}
+    n.animate([{transform:`translateX(${dx+(z==='s'?1:-1)*(n.offsetWidth-8)}px)`},{transform:'none'}],{...o,pseudoElement:'::before'});n.querySelector('.p').animate(hjem,o);
+    setTimeout(()=>{n.classList.remove('dr');n.querySelector('.gml')?.remove()},330);return}
+  l.classList.remove('klar');l.classList.add('myk');l.style.setProperty('--dx','0px');setTimeout(()=>{if(!down&&l.isConnected)draw()},rolig()?0:280)};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('its').addEventListener('click',e=>{const l=e.target.closest('li');if(mute||!l)return;const id=l.dataset.i;act=act===id?null:id;
   // listen ligger stille til et eventuelt trykk nummer to er over
@@ -276,12 +279,12 @@ $('nedit').onclick=()=>editItem(turn(items(R.get(cur))).id);
 const angre=()=>{const w=undo.pop();if(!w)return;$('toast').hidden=true;const k=Object.keys(w);act=k.length===1?k[0]:null;patch(cur,{items:w})};
 addEventListener('keydown',e=>{if(!cur||$('dlg').open||e.altKey||e.repeat||e.target.matches?.('input,textarea'))return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();angre()}return}if('sfi'.includes(k)&&k.length===1)give(k)});
 /* sveip på forsiden: gjør opp, eller hent tilbake. Begge retninger virker. */
-{let d=null,stille=false,vent=null;const NOK=90;
+{let d=null,stille=false,vent=null;const NOK=82;
 for(const u of ['open','done'])$(u).addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(!l||e.button||d||vent||e.pointerType==='touch'&&(e.clientX<24||e.clientX>innerWidth-24))return;stille=false;d={l,id:l.dataset.r,x:e.clientX,y:e.clientY,pid:e.pointerId,drar:false}});
-addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.pid)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
-  if(!d.drar){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<=Math.abs(dy)){d=null;return}d.drar=dragging=true}
+addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.pid)return;let dx=e.clientX-d.x;const dy=e.clientY-d.y;
+  if(!d.drar){if(Math.hypot(dx,dy)<8)return;if(Math.abs(dx)<=Math.abs(dy)){d=null;return}d.drar=dragging=true;d.x=e.clientX;dx=0}
   spor(d,e);const r=R.get(d.id);d.kan=!!r&&!r.demo&&(!!r.settled||!tot(r).n);
-  d.l.style.setProperty('--dx',(d.kan?dx:gummi(dx,90))+'px');d.l.style.setProperty('--k',Math.min(1,Math.max(0,(Math.abs(dx)-20)/50)));
+  d.l.style.setProperty('--dx',(d.kan?dx:gummi(dx,110))+'px');d.l.style.setProperty('--k',Math.min(1,Math.max(0,(Math.abs(dx)-20)/50)));
   d.l.className='aktiv drar'+(dx<0?' v':'')+(d.kan&&Math.abs(dx)>=NOK?' klar':'')});
 const lagre=()=>{if(!vent)return;const {id,t}=vent;clearTimeout(t);vent=null;dragging=null;const r=R.get(id);if(!r)return draw();
   if(r.settled){ls.set('sveipt-hent','1');endre([id],()=>({settled:null,krav:null}),'Kvitteringen er hentet tilbake')}else{ls.set('sveipt-opp','1');endre([id],()=>({settled:Date.now(),krav:null}),'Kvitteringen er gjort opp')}
