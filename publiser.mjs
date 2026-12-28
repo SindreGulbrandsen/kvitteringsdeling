@@ -19,6 +19,13 @@ async function kall(url,metode,kropp){
   return t?JSON.parse(t):{};
 }
 
+// tilgangsreglene for databasen
+const regler=await kall(`https://firebaserules.googleapis.com/v1/projects/${PROSJEKT}/rulesets`,'POST',{source:{files:[{name:'firestore.rules',content:readFileSync(new URL('firestore.rules',import.meta.url),'utf8')}]}});
+const utgave=`projects/${PROSJEKT}/releases/cloud.firestore`,ny={name:utgave,rulesetName:regler.name};
+await kall(`https://firebaserules.googleapis.com/v1/${utgave}`,'PATCH',{release:ny}).catch(()=>kall(`https://firebaserules.googleapis.com/v1/projects/${PROSJEKT}/releases`,'POST',ny));
+console.log('Tilgangsregler oppdatert');
+if(process.argv.includes('--bare-regler'))process.exit(0);
+
 const innhold={},files={};
 for(const f of FILER){
   const z=gzipSync(readFileSync(new URL(f,import.meta.url)),{level:9});

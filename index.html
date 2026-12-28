@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nb" data-theme="dark"><head><meta charset="utf-8"><title>Kvitteringsdeling</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com/v1/projects/kvitteringsdeling/; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Kvitteringer"><meta name="theme-color" content="#0f1115">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eceff3,#0f1115);--paper:light-dark(#fff,#1b1e24);--ink:light-dark(#15171c,#f1f3f6);--dim:light-dark(#575d68,#a4abb7);--soft:light-dark(#f1f3f6,#282c34);--line:light-dark(#e0e4ea,#30353e);--acc:light-dark(#1d5fe0,#8db4ff);--bad:light-dark(#943a00,#ffb27a);--badb:light-dark(#fff0e2,#3b2413);
@@ -25,7 +25,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#home header{padding:18px 0 26px}#home h1{font-size:17px;margin-bottom:30px}
+#home header{padding:10px 0 26px}#home h1{font-size:17px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}#dstat{font-size:15px;padding:8px 14px}#dstat.av{color:var(--bad)}
 #debt{font-size:18px;line-height:1.6}#debt.even{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
 #sum{font-size:64px;letter-spacing:-.04em;margin:6px 0 8px -3px}#sum small{font-size:.4em;color:var(--dim);letter-spacing:-.02em}
 #dnote{margin:6px 0 0;color:var(--dim);font-size:15px}#settle{margin-top:18px}
@@ -45,7 +45,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #bk{margin:36px 0 0;font-size:15px;color:var(--dim)}#bk span{display:block;padding:0 10px}
 </style>
 <main id="home">
-<header><div class="w"><h1>Kvitteringsdeling</h1><div id="debt">Henter kvitteringer …</div><div id="sum" class="big num"></div><p id="dnote"></p>
+<header><div class="w"><div class="top"><h1>Kvitteringsdeling</h1><button id="dstat" class="q">Del</button></div><div id="debt">Henter kvitteringer …</div><div id="sum" class="big num"></div><p id="dnote"></p>
 <div class="row" id="settle" hidden><a id="vipps" href="vipps://">Be om i Vipps</a><button id="bset" class="q">Merk som gjort opp</button><button id="bcopy" class="t">Send oversikt</button></div></div></header>
 <div class="w"><section id="add"><div id="drop">
 <button id="bfile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ny kvittering</button>
@@ -90,7 +90,8 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #res h2{font-size:18px;font-weight:550;letter-spacing:0;line-height:1.6}#ra{font-size:44px;letter-spacing:-.035em;margin:4px 0 0 -2px}#ra small{font-size:.5em;color:var(--dim)}#res p{margin:4px 0 0;color:var(--dim);font-size:15px}
 #more{display:flex;justify-content:space-between;align-items:center;margin-top:8px}#undo{margin-left:-10px}#rest.t{margin-right:-10px;color:var(--ink);font-weight:600}#rest:not(.t){min-width:150px}
 #toast{position:fixed;left:16px;right:16px;bottom:24px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 18px;min-height:48px;border-radius:14px;z-index:30;display:flex;gap:14px;align-items:center;font-size:15px}#rec:not([hidden])~#toast{bottom:calc(var(--dock,220px) + 12px)}#toast button{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:4px}
-dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0008}dialog label{display:block;margin:14px 0 6px;font-size:15px;color:var(--dim)}dialog h2{font-size:22px}dialog .row{margin-top:20px}
+dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0008}dialog label{display:block;margin:14px 0 6px;font-size:15px;color:var(--dim)}dialog h2{font-size:22px}dialog .row{margin-top:20px}#dd p{margin:10px 0 0;color:var(--dim);font-size:15px}#dd p.feil:not(:empty){color:var(--bad)}#dd p.feil:empty{display:none}#dd>label{margin-top:24px}.hvem{justify-content:space-between;font-size:15px}.qr{background:#fff;border-radius:12px;padding:4px;margin:16px auto 0;width:min(260px,100%)}.qr svg{display:block;width:100%;shape-rendering:crispEdges}
+.seg [data-hvem=s][aria-pressed=true]{background:var(--s);color:var(--on)}.seg [data-hvem=i][aria-pressed=true]{background:var(--i);color:var(--on)}
 </style>
 <main id="rec" hidden>
 <div class="w" id="bar"><button id="back" class="t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle</button><button id="redit" class="t">Endre</button><button id="rdel" class="t">Slett</button></div>
@@ -107,11 +108,12 @@ dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);widt
 <div id="more"><button id="undo" class="t">Angre</button><button id="rest"></button></div></div></div>
 </main>
 <dialog id="dlg"><form method="dialog"><h2 id="dh"></h2><div id="df"></div><div class="row"><button id="dok" value="ok">Lagre</button><button value="no" class="q" formnovalidate>Avbryt</button><button id="dsplit" value="split" class="t">Del opp</button><button id="ddel" value="del" class="t">Fjern</button></div></form></dialog>
+<dialog id="dd" aria-label="Deling"></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Angre</button></div>
 <script>
 {
 const $=id=>document.getElementById(id),R=new Map(),NAME={s:'Sindre',i:'Ida',f:'Felles'},other={s:'i',i:'s'};
-let cur=null,undo=[],dragging=null,act=null,seen=null;const fresh=new Set;const me='s';
+let cur=null,undo=[],dragging=null,act=null,seen=null;const fresh=new Set;let me='s';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const kr=o=>{const n=Math.round(o),a=Math.abs(n);return(n<0?'−':'')+String(Math.floor(a/100)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+','+String(a%100).padStart(2,'0')};
 const parse=t=>{const s=String(t).replace(/[−–]/g,'-').replace(/[^\d,.\-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return s&&isFinite(s)?Math.round(+s*100):null};
@@ -128,12 +130,12 @@ const key=n=>String(n).toLowerCase().replace(/[^a-zæøå0-9]+/g,' ').trim();
 const KEY='kvitteringer-v1';
 const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'&&a?.[k]&&typeof a[k]=='object'?merge(a[k],b[k]):b[k];return o};
 const dump=()=>Object.fromEntries([...R].filter(([,r])=>!r.demo));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch{toast('Endringen ble ikke lagret. Nettleseren er full eller i privat modus.')}}
+function save(){store();planlegg(1000)}
 const valid=r=>r&&typeof r==='object'&&r.items&&typeof r.items==='object'&&(r.payer==='s'||r.payer==='i')&&Object.values(r.items).every(x=>x&&(x.o==='x'||typeof x.p==='number'&&'usfi'.includes(x.o)));
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}for(const [id,r] of [...R])if(!r.demo)R.delete(id);for(const id in d)if(valid(d[id]))R.set(id,d[id])}
 function create(id,r){R.set(id,r);save()}
 function patch(id,p){const r=R.get(id);if(!r)return;R.set(id,merge(r,p));save();draw()}
-function kill(id){const r=R.get(id);R.delete(id);save();if(cur===id)go(null);draw();toast('Kvitteringen er slettet',()=>{create(id,r);draw()})}
+function kill(id){const r=R.get(id);R.delete(id);if(D&&!r.demo){D.x[id]=1;saveD()}save();if(cur===id)go(null);draw();toast('Kvitteringen er slettet',()=>{create(id,r);draw()})}
 
 /* tegning */
 function draw(){if(dragging)return;cur&&R.has(cur)?drawRec():drawHome()}
@@ -181,7 +183,7 @@ const amount=(e,v)=>e.replaceChildren(kr(v),el('small','',' kr'));
 // setning der navnene får fargen til personen
 const names=(e,t)=>e.replaceChildren(...t.split(/(Sindre|Ida)/).filter(Boolean).map(w=>{const z=w==='Sindre'?'s':w==='Ida'?'i':'';if(!z)return w;const n=el('span','who',w);n.style.setProperty('--w',`var(--${z})`);return n}));
 function go(id,push=true){cur=id;undo=[];act=seen=null;if(push)try{location.hash=id?'r-'+id:'start'}catch{}scrollTo(0,0);draw()}
-const fromHash=()=>{const m=location.hash.match(/^#r-(\w+)$/),id=m?m[1]:null;if(id!==cur)go(id,false)};addEventListener('hashchange',fromHash);
+const fromHash=()=>{const dk=kodeI(location.hash);if(dk){history.replaceState(null,'',location.pathname+'#start');cur=null;draw();if(D?.k===dk)toast('Denne telefonen er allerede koblet til');else{venter=dk;tegnDel()}return}const m=location.hash.match(/^#r-(\w+)$/),id=m?m[1]:null;if(id!==cur)go(id,false)};addEventListener('hashchange',fromHash);
 
 function assign(ids,z){
   const r=R.get(cur),its=items(r),x=turn(its),was={},now={};for(const i of ids){const y=r.items[i];if(!y)continue;was[i]={o:y.o,a:!!y.a};now[i]={o:z,a:false};if(y.o!==z)fresh.add(i)}
@@ -311,9 +313,82 @@ $('bexp').onclick=async()=>{const f=new File([JSON.stringify({app:'kvitteringsde
 $('bimp').onclick=()=>$('file').click();
 function restore(d){let n=0;for(const id in d.receipts)if(/^\w+$/.test(id)&&valid(d.receipts[id])&&!R.has(id)){R.set(id,d.receipts[id]);n++}save();draw();stat(n?`${n} ${n===1?'kvittering':'kvitteringer'} hentet fra sikkerhetskopien.`:'Alt i sikkerhetskopien ligger her fra før.')}
 
+/* deling: kvitteringene krypteres her, og bare kryptert innhold sendes til databasen.
+   Koden i lenken er hemmeligheten. Både adressen og nøkkelen utledes av den, og den sendes aldri til serveren. */
+const DKEY='deling-v1',ROT='projects/kvitteringsdeling/databases/(default)/documents',FS='https://firestore.googleapis.com/v1/'+ROT;
+const enc=new TextEncoder,dec=new TextDecoder;
+const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s)},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const kode64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unkode=s=>un64(s.replace(/-/g,'+').replace(/_/g,'/')+'=');
+let D=null,N=null,synkT,synker=false,feil=0,sist=0,venter=null; // D: {k: kode, c: sist sett tid, b: sist synkede versjoner, x: slettet her}
+const lagD=k=>({k,c:'',b:{},x:{}}),loadD=()=>{try{const d=JSON.parse(ls.get(DKEY)||'null');D=d&&/^[\w-]{43}$/.test(d.k)?d:null}catch{D=null}if(!D)N=null};
+const saveD=()=>{if(D)ls.set(DKEY,JSON.stringify(D));else try{localStorage.removeItem(DKEY)}catch{}};
+async function nokler(k){if(N?.k===k)return N;const m=await crypto.subtle.importKey('raw',unkode(k),'HKDF',false,['deriveBits','deriveKey']),h=i=>({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:enc.encode('kvitteringsdeling '+i)});
+  const id=[...new Uint8Array(await crypto.subtle.deriveBits(h('adresse'),m,128))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return N={k,id,aes:await crypto.subtle.deriveKey(h('innhold'),m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}}
+// navnet på dokumentet er med i forseglingen, så innhold ikke kan byttes om. Lengden rundes opp, så den røper lite.
+const las=async(n,rid,o)=>{let s=JSON.stringify(o);const p=enc.encode(s).length;s+=' '.repeat((1024-p%1024)%1024);const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(rid)},n.aes,enc.encode(s))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)};
+const apne=async(n,rid,c)=>{const u=un64(c);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12),additionalData:enc.encode(rid)},n.aes,u.slice(12))))};
+async function kall(sti,body){const r=await fetch(FS+sti,{method:'POST',credentials:'omit',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),d=await r.json().catch(()=>null);
+  if(r.ok)return d;const s=(Array.isArray(d)?d[0]:d)?.error?.status||String(r.status);throw Object.assign(Error(s),{krasj:['FAILED_PRECONDITION','ALREADY_EXISTS','NOT_FOUND','ABORTED'].includes(s)})}
+const navn=(n,rid)=>`${ROT}/hus/${n.id}/k/${rid}`;
+const send=async(n,rid,o,u)=>(await kall(':commit',{writes:[{update:{name:navn(n,rid),fields:{c:{bytesValue:await las(n,rid,o)}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],...(u===undefined?{}:{currentDocument:u?{updateTime:u}:{exists:false}})}]})).writeResults[0].updateTime;
+const hent=async(n,fra)=>(await kall(`/hus/${n.id}:runQuery`,{structuredQuery:{from:[{collectionId:'k'}],...(fra?{where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:fra}}}}:{}),orderBy:[{field:{fieldPath:'t'},direction:'ASCENDING'}]}})).filter(x=>x.document).map(({document:d})=>({rid:d.name.split('/').pop(),u:d.updateTime,t:d.fields.t.timestampValue,c:d.fields.c.bytesValue}));
+const lik=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!lik(a[k],b[k]))return false;return true};
+// begge har endret siden sist: behold det som er endret her, og ta resten fra den andre
+const flett=(b,her,der)=>{const o={};for(const k of new Set([...Object.keys(her),...Object.keys(der)])){const x=her[k],y=der[k],z=b?.[k],v=x&&y&&typeof x==='object'&&typeof y==='object'?flett(z,x,y):lik(x,z)?y:x;if(v!==undefined)o[k]=v}return o};
+function synk(){clearTimeout(synkT);if(!D||synker)return Promise.resolve();synker=true;
+  const kjor=async()=>{loadD();if(!D)return;const n=await nokler(D.k);let igjen=true;
+    for(let i=0;igjen&&i<4;i++){igjen=false;const d=D,ny=await hent(n,d.c&&new Date(new Date(d.c)-6e4).toISOString());if(D!==d)return;let endret=false;
+      for(const x of ny){if(x.t>d.c)d.c=x.t;const b=d.b[x.rid];if(b?.u===x.u||x.rid==='start')continue;let o;try{o=await apne(n,x.rid,x.c)}catch{continue}if(D!==d)return;
+        if(x.rid==='slutt'){D=N=null;saveD();toast('Delingen er avsluttet. Kvitteringene dine ligger fortsatt her.');return}
+        const der=o?.r&&valid(o.r)?o.r:null,her=R.get(x.rid),bv=b?b.v:null;
+        if(!her?d.x[x.rid]!==1:lik(her,bv)){if(der){if(!lik(her,der)){R.set(x.rid,der);endret=true}}else if(her){R.delete(x.rid);endret=true}}
+        else if(her&&der){const f=bv?flett(bv,her,der):merge(her,der);if(valid(f)&&!lik(f,her)){R.set(x.rid,f);endret=true}}
+        d.b[x.rid]={v:der,u:x.u}}
+      if(endret){store();if(cur&&!R.has(cur)){go(null);toast('Kvitteringen er slettet på den andre telefonen')}else draw()}
+      const ut=[...R].filter(([id,r])=>!r.demo&&!lik(r,d.b[id]?.v)).map(([id,r])=>[id,r]);for(const id in d.x)if(!R.has(id)&&d.b[id]?.v)ut.push([id,null]);else if(R.has(id)||!d.b[id])delete d.x[id];
+      for(const [id,r] of ut){try{const u=await send(n,id,{r},d.b[id]?.u||'');if(D!==d)return;d.b[id]={v:r,u};if(!r)delete d.x[id]}catch(e){if(!e.krasj)throw e;igjen=true}}
+      saveD()}
+    if(igjen)throw Error('konflikt');feil=0;sist=Date.now()};
+  return(navigator.locks?navigator.locks.request('synk',kjor):kjor()).catch(()=>{feil++}).finally(()=>{synker=false;visStatus();planlegg(Math.min(10*2**feil,300)*1000)})}
+function planlegg(ms){clearTimeout(synkT);if(D&&!document.hidden)synkT=setTimeout(synk,ms)}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch{toast('Endringen ble ikke lagret. Nettleseren er full eller i privat modus.')}};
+document.addEventListener('visibilitychange',()=>planlegg(0));addEventListener('online',()=>{feil=0;planlegg(0)});
+const visStatus=()=>{const t=!D?`Del med ${NAME[other[me]]}`:feil?'Ikke synket':sist?`Delt med ${NAME[other[me]]}`:'Synker …';$('dstat').textContent=t;$('dstat').classList.toggle('av',!!D&&feil>0);const s=$('dd').querySelector('[data-stat]');if(s)s.textContent=!D?'':feil?'Får ikke kontakt akkurat nå. Endringene ligger trygt her og sendes senere.':sist?'Alt er synket kl. '+new Date(sist).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})+'.':'Synker …'};
+
+/* QR-kode, versjon 5-L med maske 0: plass til 106 tegn, og lenken er kortere */
+function qr(t){const d=[...enc.encode(t)],N=37;if(d.length>106)return null;const bits=[0,1,0,0],pb=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)};pb(d.length,8);d.forEach(x=>pb(x,8));pb(0,4);
+  const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(''),2));for(let p=0xec;cw.length<108;p^=0xfd)cw.push(p);
+  const E=[],L=[];for(let i=0,x=1;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x>255)x^=0x11d}const mul=(a,b)=>a&&b?E[(L[a]+L[b])%255]:0;
+  let g=[1];for(let i=0;i<26;i++){const h=[...g,0];g.forEach((c,j)=>h[j+1]^=mul(c,E[i]));g=h}const r=[...cw,...Array(26).fill(0)];for(let i=0;i<108;i++){const c=r[i];if(c)g.forEach((y,j)=>r[i+j]^=mul(y,c))}
+  const all=[...cw,...r.slice(108)],m=Array.from({length:N},()=>Array(N).fill(null)),set=(y,x,v)=>{if(y>=0&&x>=0&&y<N&&x<N)m[y][x]=+v};
+  for(const [a,b] of [[0,0],[0,30],[30,0]])for(let y=-1;y<8;y++)for(let x=-1;x<8;x++){const q=Math.max(Math.abs(y-3),Math.abs(x-3));set(a+y,b+x,q!==2&&q<4)}
+  for(let i=8;i<29;i++){set(6,i,i%2===0);set(i,6,i%2===0)}for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)set(30+y,30+x,Math.max(Math.abs(y),Math.abs(x))!==1);
+  const f='111011111000100';for(let i=0;i<15;i++){const v=f[i];i<6?set(8,i,v):i===6?set(8,7,v):i===7?set(8,8,v):i===8?set(7,8,v):set(14-i,8,v);i<7?set(36-i,8,v):set(8,22+i,v)}set(29,8,1);
+  let k=0,opp=true;for(let c=36;c>0;c-=2){if(c===6)c--;for(let i=0;i<N;i++){const y=opp?36-i:i;for(const x of [c,c-1])if(m[y][x]===null){const v=k<1072?all[k>>3]>>(7-k%8)&1:0;k++;m[y][x]=v^((y+x)%2===0)}}opp=!opp}
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path');svg.setAttribute('viewBox','-4 -4 45 45');svg.setAttribute('role','img');svg.setAttribute('aria-label','QR-kode for å koble til');p.setAttribute('d',m.flatMap((l,y)=>l.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'')).join(''));svg.append(p);return svg}
+
+const lenke=()=>location.origin+location.pathname+'#del='+D.k,kodeI=t=>t.match(/(?:#del=|^\s*)([\w-]{43})\s*$/)?.[1];
+function tegnDel(vis){const d=$('dd'),b=(t,c,f)=>{const x=el('button',c,t);x.type='button';x.onclick=()=>f(x);return x},p=(t,c)=>el('p',c,t),rad=(...x)=>{const r=el('div','row');r.append(...x);return r};
+  const hvem=()=>{const s=el('div','seg');for(const z of 'si'){const x=b(NAME[z],'',()=>{me=z;valgt=true;ls.set('meg',z);draw();visStatus();s.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));go2.forEach(y=>y.disabled=false)});x.dataset.hvem=z;x.setAttribute('aria-pressed',valgt&&me===z);s.append(x)}const r=rad(el('span','','Denne telefonen er til'),s);r.classList.add('hvem');return r};
+  let valgt=!!ls.get('meg');const go2=[],lukk=b('Lukk','t',()=>d.close()),ant=dump(),n=Object.keys(ant).length,min=n?`${n===1?'Kvitteringen':`De ${n} kvitteringene`} på denne telefonen blir også delt.`:'';
+  const kob=async(k,x)=>{x.disabled=true;x.textContent='Kobler til …';try{const q=await hent(N=await nokler(k)),t=new Set(q.map(y=>y.rid));if(t.has('slutt')||!t.has('start'))throw 'borte';await apne(N,'start',q.find(y=>y.rid==='start').c);D=lagD(k);venter=null;feil=sist=0;saveD();d.close();toast('Koblet til. Henter kvitteringene …');await synk();if(!feil)toast('Dere deler nå samme oversikt')}catch(e){N=null;tegnDel();feilm.textContent=e==='borte'?'Lenken gjelder ikke lenger. Be om en ny.':'Fikk ikke kontakt. Sjekk nettet og prøv igjen.';d.querySelector('[role=alert]')?.replaceWith(feilm)}};
+  const feilm=p('','feil');feilm.setAttribute('role','alert');
+  if(venter){const x=b('Koble til','',()=>kob(venter,x));go2.push(x);d.replaceChildren(el('h2','','Koble til felles oversikt'),p('Dere ser og endrer de samme kvitteringene på begge telefonene.'+(min?' '+min:'')+(D?' Du er allerede koblet til en annen oversikt, og den byttes ut.':'')),hvem(),feilm,rad(x,b('Avbryt','q',()=>{venter=null;d.close()})))}
+  else if(!D){const lag=b('Lag felles oversikt','',async x=>{x.disabled=true;x.textContent='Lager …';try{const k=kode64(crypto.getRandomValues(new Uint8Array(32)));await send(await nokler(k),'start',{start:1},'');D=lagD(k);feil=sist=0;saveD();tegnDel(true);await synk()}catch{N=null;tegnDel();$('dd').querySelector('[role=alert]').textContent='Fikk ikke kontakt. Sjekk nettet og prøv igjen.'}}),i=el('input');go2.push(lag);i.id='dkode';i.autocomplete='off';i.autocapitalize='off';i.spellcheck=false;i.placeholder='Lim inn lenken her';const l=el('label','','Har du fått en lenke?');l.htmlFor='dkode';
+    i.oninput=()=>{const k=kodeI(i.value);if(k){venter=k;tegnDel()}};
+    d.replaceChildren(el('h2','','Del oversikten'),p('Da ser og endrer dere de samme kvitteringene på begge telefonene. Alt krypteres her før det lagres på nett, og bare dere har nøkkelen.'+(min?' '+min:'')),hvem(),feilm,rad(lag),l,i,rad(lukk))}
+  else{const q=el('div','qr');if(vis){const s=qr(lenke());if(s)q.append(s)}
+    const del=b('Send lenke','',async()=>{const u=lenke();if(navigator.share)try{await navigator.share({title:'Kvitteringsdeling',url:u});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);del.textContent='Lenken er kopiert'}catch{del.textContent='Kunne ikke kopiere'}});
+    const slutt=async(x,ny)=>{if(!confirm(ny?'Lage ny kode? Den gamle slutter å virke, og den andre telefonen må koble til på nytt.':'Avslutte delingen for begge? Kvitteringene blir liggende på hver telefon, og kopien på nett slettes.'))return;x.disabled=true;await synk();if(!D)return d.close();try{if(feil)throw 0;const n=await nokler(D.k),alle=await hent(n);await send(n,'slutt',{slutt:1});const s=alle.map(y=>y.rid).filter(y=>y!=='slutt');for(let j=0;j<s.length;j+=300)await kall(':commit',{writes:s.slice(j,j+300).map(y=>({delete:navn(n,y)}))})}catch{x.disabled=false;return void(x.textContent='Fikk ikke kontakt, prøv igjen')}
+      D=N=null;saveD();if(ny){const k=kode64(crypto.getRandomValues(new Uint8Array(32)));try{await send(await nokler(k),'start',{start:1},'');D=lagD(k);feil=sist=0;saveD();tegnDel(true);await synk();return}catch{}}visStatus();d.close();toast(ny?'Den gamle koden er stengt. Trykk «Del» for å lage en ny.':'Delingen er avsluttet')};
+    const st=p('');st.dataset.stat='';d.replaceChildren(el('h2','',`Delt med ${NAME[other[me]]}`),st,...(vis?[q,p(`Skann koden med kameraet på telefonen til ${NAME[other[me]]}. Bruker dere appen fra hjemskjermen på iPhone, send lenken og lim den inn i appen der.`)]:[]),p('Alle som har koden, kan se og endre alt. Vis den bare til hverandre.'),hvem(),rad(...(vis?[]:[b('Vis kode','',()=>tegnDel(true))]),del),rad(b('Lag ny kode','t',x=>slutt(x,true)),b('Avslutt deling','t',x=>slutt(x,false)),lukk))}
+  if(!valgt)go2.forEach(x=>x.disabled=true);visStatus();if(!d.open)d.showModal()}
+$('dstat').onclick=()=>tegnDel();$('dd').onclose=()=>{venter=null;$('dd').replaceChildren()};
+
 /* oppstart */
-load();fromHash();draw();
-addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
+if(ls.get('meg')==='i')me='i';loadD();load();draw();fromHash();visStatus();synk();
+addEventListener('storage',e=>{if(e.key===KEY){load();draw()}if(e.key===DKEY&&!synker){loadD();visStatus()}});
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(/[?&]delt/.test(location.search))(async()=>{try{const c=await caches.open('delt'),x=await c.match('delt');history.replaceState(null,'','./');if(x){await c.delete('delt');const b=await x.blob();files([new File([b],decodeURIComponent(x.headers.get('x-navn')||'delt.pdf'),{type:b.type})])}}catch{}})();
