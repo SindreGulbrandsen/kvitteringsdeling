@@ -1,0 +1,6 @@
+# Kvitteringer og sikkerhetskopier skal aldri hit
+*.pdf
+*.json
+!manifest.json
+*.csv
+*.txt

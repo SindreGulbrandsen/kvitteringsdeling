@@ -1,0 +1,40 @@
+{
+ "name": "Kvitteringsdeling",
+ "short_name": "Kvitteringer",
+ "lang": "nb",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "share_target": {
+  "action": "del",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "files": [
+    {
+     "name": "fil",
+     "accept": [
+      "application/pdf",
+      ".pdf",
+      "text/plain",
+      "text/html"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8"><title>Kvitteringsdeling</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Kvitteringer"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#121212" media="(prefers-color-scheme:dark)">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f4f4f2);--dim:light-dark(#6a6a67,#a3a39e);--soft:light-dark(#f4f4f2,#1f1f1e);--line:light-dark(#e8e8e5,#30302e);--paper:light-dark(#fff,#1f1f1e);--s:light-dark(#1d5fe0,#8db4ff);--i:light-dark(#c8296b,#ff94bd);--f:light-dark(#141414,#f4f4f2);--sb:light-dark(#e9f0ff,#18294d);--ib:light-dark(#ffeaf2,#48192d);--fb:light-dark(#efefec,#333331);--bad:light-dark(#a84300,#ffb27a);--badb:light-dark(#fff1e3,#3b2413)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,.big{font-weight:650;line-height:1.1;letter-spacing:-.02em;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:10px 18px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+button.q{background:var(--soft);color:var(--ink)}
+button.t{background:none;color:var(--dim);padding:8px 6px;font-weight:500}button.t:hover{color:var(--ink)}
+button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--s);outline-offset:2px}
+input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid transparent;border-radius:12px;background:var(--soft)}
+.w{max-width:720px;margin:auto;padding:0 20px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#home header{padding:14px 0 8px}#home h1{font-size:17px}.top{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:22px}#me{font-size:15px}
+#who{background:var(--sb);border-radius:20px;padding:20px;margin-bottom:28px}#who h2{font-size:20px}#who p{margin:6px 0 14px}#who button{flex:1;min-height:54px}
+#vipps{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:10px 18px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+#debt{color:var(--dim);font-size:17px}#sum{font-size:clamp(60px,18vw,92px);letter-spacing:-.045em;margin:2px 0 6px}#sum small{font-size:.42em;color:var(--dim);letter-spacing:-.02em}
+#dnote{margin:0 0 18px;color:var(--dim);font-size:15px}
+#add{padding:22px 0 6px}
+#drop{background:var(--soft);border-radius:20px;padding:20px;outline:2px solid transparent}#drop.over{outline-color:var(--s)}
+#drop h2{font-size:20px}#drop p{margin:6px 0 16px;color:var(--dim);font-size:15px;max-width:58ch}
+#bfile{width:100%;min-height:54px}#drop .t{font-size:15px}#drop textarea{background:var(--bg)}#alt{justify-content:center;margin-top:6px}
+#lists{padding:26px 0 60px}#lists h2{font-size:20px;margin-bottom:6px}#lists ul{list-style:none;margin:0;padding:0}
+#lists li button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);padding:14px 0}#lists li .num{text-align:right}
+#lists small{font-size:14px;font-weight:400;color:var(--dim)}#lists .todo{color:var(--bad);font-weight:600}
+#empty p{color:var(--dim)}summary{min-height:44px;padding:16px 0 10px;color:var(--dim);cursor:pointer}
+#bk{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--dim)}#bk span{display:block;padding:0 6px}
+#stat{font-size:15px;font-weight:500}#stat:not(:empty){margin-top:12px}
+</style>
+<main id="home">
+<header><div class="w"><div class="top"><h1>Kvitteringsdeling</h1></div><div id="debt">Henter kvitteringer …</div><div id="sum" class="big num"></div><p id="dnote"></p>
+<div class="row" id="settle" hidden><a id="vipps" href="vipps://">Be om i Vipps</a><button id="bset" class="q">Merk som gjort opp</button><button id="bcopy" class="t">Send oversikt</button></div></div></header>
+<div class="w"><section id="add"><div id="drop"><h2>Ny kvittering</h2>
+<p>Eksporter kvitteringen fra Trumf eller Coop som PDF, og velg den her.</p>
+<button id="bfile">Velg kvittering</button>
+<div class="row" id="alt"><button id="btext" class="t">Lim inn tekst</button><button id="bman" class="t">Skriv selv</button></div>
+<input id="file" type="file" accept="application/pdf,.pdf,.txt,.csv,.html,.htm,.json,text/plain,text/html,application/json" multiple hidden>
+<div id="tbox" hidden><p style="margin-top:14px"><label for="txt">Tekst fra kvitteringen</label></p><textarea id="txt" rows="6"></textarea><p></p><button id="bread">Les teksten</button></div>
+<div id="stat" role="status"></div></div></section>
+<section id="lists"><h2 id="oh">Ikke gjort opp</h2><ul id="open"></ul><div id="empty" hidden><p>Ingen kvitteringer ennå. Legg inn den første, eller se hvordan sorteringen virker.</p><button id="bdemo" class="q">Prøv med en eksempelkvittering</button></div>
+<details id="old" hidden><summary>Oppgjorte kvitteringer</summary><ul id="done"></ul></details><p id="bk"><button id="bexp" class="t">Lagre sikkerhetskopi</button> <button id="bimp" class="t">Hent sikkerhetskopi</button><span id="bkd"></span></p></section></div>
+</main>
+<style>
+#rec header{padding:10px 0 0}#rec h1{font-size:32px;margin-top:6px}#rec header .t{margin-left:-6px}#rd{color:var(--dim);margin:4px 0 16px}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}.seg button{background:none;color:var(--dim);min-height:44px;border-radius:9px;padding:6px 16px}.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0003}
+#paper{margin-top:30px}#paper h2{font-size:20px}#paper p{margin:4px 0 12px;color:var(--dim);font-size:15px}
+.its{list-style:none;margin:0;padding:0}.its li{display:flex;border-top:1px solid var(--line);user-select:none;-webkit-user-select:none}
+.its .p{flex:1;display:flex;gap:10px;align-items:center;background:none;color:var(--ink);text-align:left;min-height:60px;padding:8px 8px 8px 0;border-radius:0;font-weight:500;touch-action:pan-y;-webkit-touch-callout:none}
+.its .p b{flex:1;font-weight:500;overflow-wrap:anywhere}
+.its .p i{flex:none;width:24px;height:38px;touch-action:none;cursor:grab;background:radial-gradient(circle,var(--dim) 1.5px,transparent 2px) 3px 7px/8px 8px;background-clip:content-box;padding:7px 5px 7px 3px;opacity:.6}
+.its small{color:var(--dim);font-size:13px;display:block}.to{display:flex;gap:6px;align-items:center;flex:none}.to button{width:44px;padding:0;border-radius:50%;font-size:16px}
+[data-to=s]{background:var(--sb);color:var(--s)}[data-to=f]{background:var(--fb);color:var(--f)}[data-to=i]{background:var(--ib);color:var(--i)}
+[data-to=s][aria-pressed=true]{background:var(--s);color:var(--bg)}[data-to=f][aria-pressed=true]{background:var(--f);color:var(--bg)}[data-to=i][aria-pressed=true]{background:var(--i);color:var(--bg)}
+.its li.drag{opacity:.3}
+#warn{padding:12px 14px;background:var(--badb);color:var(--bad);border-radius:12px;margin-top:14px;font-size:15px}#warn button{color:inherit;font-weight:600;padding-left:0}
+#piles{display:grid;gap:30px;padding:36px 0}
+#piles section:has(ul:empty){display:none}#piles h2{font-size:18px;padding-bottom:8px;display:flex;justify-content:space-between}#piles section>p{display:none}
+#piles [data-z=s] h2{color:var(--s)}#piles [data-z=i] h2{color:var(--i)}
+#piles section.over{outline:2px solid var(--ink);outline-offset:8px;border-radius:4px}
+#dock{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 0 calc(12px + env(safe-area-inset-bottom,0px));z-index:5}#dock .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#dock .w button{min-height:58px;padding:6px;border-radius:16px;line-height:1.25;transition:transform .15s,background .15s,color .15s}#dock span{display:block;font-size:14px;font-weight:500}
+#dock [data-z=s]{background:var(--sb);color:var(--s)}#dock [data-z=i]{background:var(--ib);color:var(--i)}#dock [data-z=f]{background:var(--fb);color:var(--f)}
+#dock [data-z=s].over{background:var(--s)}#dock [data-z=i].over{background:var(--i)}#dock [data-z=f].over{background:var(--f)}#dock button.over{color:var(--bg);transform:scale(1.05)}
+.w2{max-width:720px;margin:auto;padding:0 20px 8px;display:flex;justify-content:space-between}
+#ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:230px;box-shadow:0 8px 24px #0004}
+#toast{position:fixed;left:16px;right:16px;bottom:120px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 18px;min-height:48px;border-radius:14px;z-index:30;display:flex;gap:14px;align-items:center;font-size:15px}#toast button{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:4px}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0008}dialog label{display:block;margin:14px 0 6px;font-size:15px;color:var(--dim)}dialog h2{font-size:22px}dialog .row{margin-top:20px}
+</style>
+<main id="rec" hidden>
+<header><div class="w"><button id="back" class="t">Alle kvitteringer</button><h1 id="rs"></h1><p id="rd"></p>
+<div class="row"><span>Betalt av</span><div class="seg"><button id="ps">Sindre</button><button id="pi">Ida</button></div><button id="redit" class="t">Endre</button><button id="rdel" class="t">Slett</button></div></div></header>
+<div class="w"><div id="paper"><h2 id="uh"></h2><p id="up"></p><ul class="its" id="un"></ul><div class="row" style="margin-top:12px"><button id="iadd" class="q">Legg til vare</button></div><div id="warn" hidden><span></span> <button class="t" id="wfix">Legg differansen i felles</button></div></div>
+<div id="piles"><section data-z="s"><h2>Sindre<span class="num"></span></h2><ul class="its"></ul><p>Bare Sindres varer</p></section><section data-z="f"><h2>Felles<span class="num"></span></h2><ul class="its"></ul><p>Deles likt</p></section><section data-z="i"><h2>Ida<span class="num"></span></h2><ul class="its"></ul><p>Bare Idas varer</p></section></div></div>
+<div id="dock"><div class="w2"><button id="undo" class="t">Angre</button><button id="rest"></button></div><div class="w"><button data-z="s">Sindre<span class="num"></span></button><button data-z="f">Felles<span class="num"></span></button><button data-z="i">Ida<span class="num"></span></button></div></div>
+</main>
+<dialog id="dlg"><form method="dialog"><h2 id="dh"></h2><div id="df"></div><div class="row"><button id="dok" value="ok">Lagre</button><button value="no" class="q" formnovalidate>Avbryt</button><button id="dsplit" value="split" class="t">Del opp</button><button id="ddel" value="del" class="t">Fjern</button></div></form></dialog>
+<div id="ghost" hidden></div><div id="toast" role="status" hidden><span></span><button hidden>Angre</button></div>
+<script>
+{
+const $=id=>document.getElementById(id),R=new Map(),NAME={s:'Sindre',i:'Ida',f:'Felles'},other={s:'i',i:'s'};
+let cur=null,undo=[],dragging=null;const me='s';
+const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const kr=o=>{const n=Math.round(o),a=Math.abs(n);return(n<0?'−':'')+String(Math.floor(a/100)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+','+String(a%100).padStart(2,'0')};
+const parse=t=>{const s=String(t).replace(/[−–]/g,'-').replace(/[^\d,.\-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return s&&isFinite(s)?Math.round(+s*100):null};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const dato=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'}):'Uten dato';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const items=r=>Object.entries(r.items||{}).filter(([,v])=>v&&v.o!=='x').map(([id,v])=>({id,...v})).sort((a,b)=>a.k-b.k);
+const tot=r=>{const t={u:0,s:0,i:0,f:0,n:0};for(const x of items(r)){t[x.o]+=x.p;if(x.o==='u')t.n++}t.all=t.u+t.s+t.i+t.f;return t};
+const owed=r=>{const t=tot(r);return t[other[r.payer]]+t.f/2}; // det den andre skylder den som betalte
+const key=n=>String(n).toLowerCase().replace(/[^a-zæøå0-9]+/g,' ').trim();
+
+/* lagring: alt ligger i nettleseren på denne telefonen */
+const KEY='kvitteringer-v1';
+const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'&&a?.[k]&&typeof a[k]=='object'?merge(a[k],b[k]):b[k];return o};
+const dump=()=>Object.fromEntries([...R].filter(([,r])=>!r.demo));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch{toast('Endringen ble ikke lagret. Nettleseren er full eller i privat modus.')}}
+const valid=r=>r&&typeof r==='object'&&r.items&&typeof r.items==='object'&&(r.payer==='s'||r.payer==='i')&&Object.values(r.items).every(x=>x&&(x.o==='x'||typeof x.p==='number'&&'usfi'.includes(x.o)));
+function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}for(const [id,r] of [...R])if(!r.demo)R.delete(id);for(const id in d)if(valid(d[id]))R.set(id,d[id])}
+function create(id,r){R.set(id,r);save()}
+function patch(id,p){const r=R.get(id);if(!r)return;R.set(id,merge(r,p));save();draw()}
+function kill(id){const r=R.get(id);R.delete(id);save();if(cur===id)go(null);draw();toast('Kvitteringen er slettet',()=>{create(id,r);draw()})}
+
+/* tegning */
+function draw(){if(dragging)return;cur&&R.has(cur)?drawRec():drawHome()}
+function balance(){let b=0,n=0,p=0;for(const r of R.values()){if(r.demo||r.settled)continue;if(tot(r).n){p++;continue}n++;b+=(r.payer==='s'?1:-1)*owed(r)}return{b:Math.round(b),n,p}}
+function drawHome(){
+  $('home').hidden=false;$('rec').hidden=true;
+  const {b,n,p}=balance(),a=Math.abs(b);
+  const cr=b>0?'s':'i',de=other[cr];
+  $('debt').textContent=!b?'Dere er skuls':me===cr?`${NAME[de]} skylder deg`:me===de?`Du skylder ${NAME[cr]}`:`${NAME[de]} skylder ${NAME[cr]}`;
+  $('vipps').textContent=me===de?`Betal ${NAME[cr]} i Vipps`:`Be ${NAME[de]} om det i Vipps`;
+  const s=$('sum');s.replaceChildren();s.append(kr(a),el('small','',' kr'));
+  $('dnote').textContent=[n?`Fra ${n} ferdig ${n===1?'sortert kvittering':'sorterte kvitteringer'}.`:'',p?`${p} ${p===1?'gjenstår':'gjenstår'} å sortere.`:''].filter(Boolean).join(' ');
+  $('settle').hidden=!n;$('bcopy').hidden=$('vipps').hidden=!b;
+  const all=[...R].sort((x,y)=>String(y[1].date).localeCompare(String(x[1].date))||y[1].created-x[1].created),li=([id,r])=>{
+    const t=tot(r),l=el('li'),bt=el('button'),o=owed(r);
+    bt.append(el('span','',r.store||'Kvittering'),el('span','num',kr(t.all)),el('small','',`${dato(r.date)}, betalt av ${NAME[r.payer]}`),el('small',t.n?'todo':'num',t.n?`${t.n} usortert`:`${NAME[other[r.payer]]}: ${kr(o)}`));
+    bt.onclick=()=>go(id);l.append(bt);return l};
+  const op=all.filter(x=>!x[1].settled),dn=all.filter(x=>x[1].settled);
+  $('open').replaceChildren(...op.map(li));$('done').replaceChildren(...dn.map(li));$('old').hidden=!dn.length;$('oh').hidden=!op.length;$('empty').hidden=all.length>0;const bk=+ls.get('backup');$('bkd').textContent=bk?'Sist lagret '+new Date(bk).toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):'';
+}
+function rowEl(x){
+  const l=el('li');l.dataset.i=x.id;const p=el('button','p');const nm=el('b','',x.n);
+  const sub=[x.q>1?x.q+' stk':'',x.a?'Som sist':''].filter(Boolean).join(', ');
+  nm.append(el('small','num',kr(x.p)+(sub?', '+sub:'')));p.append(el('i'),nm);p.setAttribute('aria-label',`Endre ${x.n}, ${kr(x.p)}`);const g=el('span','to');
+  for(const z of 'sfi'){const b=el('button','',NAME[z][0]);b.dataset.to=z;b.setAttribute('aria-label',`${x.n} til ${NAME[z]}`);b.setAttribute('aria-pressed',x.o===z);g.append(b)}l.append(p,g);return l}
+function drawRec(){
+  const r=R.get(cur),t=tot(r),its=items(r);$('home').hidden=true;$('rec').hidden=false;
+  
+  $('rs').textContent=(r.store||'Kvittering');$('rd').textContent=`${dato(r.date)}, ${kr(t.all)} kr${r.demo?'. Eksempel, blir ikke lagret.':''}${r.settled?'. Gjort opp.':''}`;
+  $('ps').setAttribute('aria-pressed',r.payer==='s');$('pi').setAttribute('aria-pressed',r.payer==='i');
+  const un=its.filter(x=>x.o==='u');$('uh').textContent=un.length?`${un.length} ${un.length===1?'vare':'varer'} å sortere`:its.length?`${NAME[other[r.payer]]} skylder ${NAME[r.payer]} ${kr(owed(r))} kr`:'Ingen varer ennå';
+  $('up').textContent=un.length?'S er Sindre, F er felles, I er Ida. Du kan også dra varen ned til en bunke.':its.length?`Egne varer ${kr(t[other[r.payer]])} + halvparten av felles ${kr(t.f/2)}`:'Legg til varene fra kvitteringen.';
+  $('un').replaceChildren(...un.map(rowEl));
+  const diff=r.total!=null?r.total-t.all:0;$('warn').hidden=!diff||!its.length;$('warn').firstElementChild.textContent=`Varene summerer til ${kr(t.all)}, men kvitteringen sier ${kr(r.total||0)}. Sjekk om noe er lest feil eller mangler.`;$('wfix').dataset.d=diff;
+  for(const z of 'sfi'){const s=document.querySelector(`#piles [data-z=${z}]`),m=its.filter(x=>x.o===z);s.querySelector('ul').replaceChildren(...m.map(rowEl));s.querySelector('h2 span').textContent=kr(t[z]);s.querySelector('p').hidden=m.length>0;document.querySelector(`#dock [data-z=${z}] span`).textContent=kr(t[z])}
+  $('undo').disabled=!undo.length;$('rest').hidden=!its.length;$('rest').textContent=un.length?`Resten er felles (${un.length})`:'Ferdig';
+}
+function go(id,push=true){cur=id;undo=[];if(push)try{location.hash=id?'r-'+id:'start'}catch{}scrollTo(0,0);draw()}
+const fromHash=()=>{const m=location.hash.match(/^#r-(\w+)$/),id=m?m[1]:null;if(id!==cur)go(id,false)};addEventListener('hashchange',fromHash);
+
+function assign(ids,z){
+  const r=R.get(cur),was={},now={};for(const i of ids){const x=r.items[i];if(!x)continue;was[i]={o:x.o,a:!!x.a};now[i]={o:z,a:false}}
+  if(!Object.keys(now).length)return;undo.push(was);patch(cur,{items:now})}
+
+/* dra */
+let down=null,mute=false;
+const zone=(x,y)=>document.elementFromPoint(x,y)?.closest('[data-z]');
+$('rec').addEventListener('pointerdown',e=>{const p=e.target.closest('.p');if(!p||e.button||down)return;mute=false;down={p,id:p.parentNode.dataset.i,x:e.clientX,y:e.clientY,pid:e.pointerId,free:e.pointerType==='mouse'||e.target.matches('i')}});
+const move=e=>{if(!down||e.pointerId!==down.pid)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
+  if(!dragging){if(Math.hypot(dx,dy)<8)return;if(!down.free&&Math.abs(dx)<=Math.abs(dy)){down=null;return}
+    dragging=[down.id];for(const i of dragging)document.querySelector(`li[data-i="${i}"]`)?.classList.add('drag');
+    const g=$('ghost');g.textContent=R.get(cur).items[down.id].n;g.hidden=false}
+  e.preventDefault();const g=$('ghost');g.style.transform=`translate(${Math.min(e.clientX-g.offsetWidth/2,innerWidth-g.offsetWidth-8)}px,${e.clientY-g.offsetHeight-14}px)`;
+  const z=zone(e.clientX,e.clientY);document.querySelectorAll('.over').forEach(o=>o!==z&&o.classList.remove('over'));z?.classList.add('over')};
+const up=e=>{if(!down||e.pointerId!==down.pid)return;down=null;if(!dragging)return;const ids=dragging,z=e.type==='pointerup'?zone(e.clientX,e.clientY):null;dragging=null;mute=true;setTimeout(()=>mute=false,50);$('ghost').hidden=true;document.querySelectorAll('.over').forEach(o=>o.classList.remove('over'));z?assign(ids,z.dataset.z):draw()};
+addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+let last=0;
+$('rec').addEventListener('click',e=>{if(mute)return;const l=e.target.closest('li[data-i]');if(l){const id=l.dataset.i,b=e.target.closest('[data-to]');if(!b)return editItem(id);
+    if(e.timeStamp-last<220)return;last=e.timeStamp;const z=b.dataset.to;return assign([id],R.get(cur).items[id].o===z?'u':z)}
+  const z=e.target.closest('#dock [data-z]');if(z)document.querySelector(`#piles [data-z=${z.dataset.z}]`).scrollIntoView({block:'start',behavior:'smooth'})});
+
+/* dialog */
+function ask(title,fields,opts={}){return new Promise(res=>{$('dh').textContent=title;$('df').replaceChildren(...fields.flatMap(f=>{const l=el('label','',f.l),i=el('input');l.htmlFor=i.id='f-'+f.k;i.value=f.v??'';if(f.type)i.type=f.type;if(f.mode)i.inputMode=f.mode;i.required=!f.opt;return[l,i]}));
+  $('dsplit').hidden=!opts.split;$('ddel').hidden=!opts.del;$('dsplit').formNoValidate=$('ddel').formNoValidate=true;$('dsplit').textContent=opts.split||'';const d=$('dlg');d.returnValue='';d.onclose=()=>res({act:d.returnValue,v:Object.fromEntries(fields.map(f=>[f.k,$('f-'+f.k).value.trim()]))});d.showModal()})}
+const numv=x=>(x/100).toFixed(2).replace('.',',');
+async function editItem(id){const c=cur,x=id?R.get(c).items[id]:null,n=x?.q>1?x.q:2;
+  const {act,v}=await ask(x?'Endre vare':'Ny vare',[{k:'n',l:'Vare',v:x?.n},{k:'p',l:'Pris totalt',v:x?numv(x.p):'',mode:x?.p<0?'text':'decimal'}],x?{split:`Del i ${n}`,del:1}:{});
+  if(act==='ok'){const p=parse(v.p);if(p==null)return toast('Skriv prisen som et tall, for eksempel 34,90.');patch(c,{items:{[id||uid()]:x?{n:v.n,p}:{n:v.n,p,q:1,o:'u',k:Date.now()}}})}
+  if(act==='del')patch(c,{items:{[id]:{o:'x'}}}),toast('Varen er fjernet',()=>patch(c,{items:{[id]:{o:x.o}}}));
+  if(act==='split'){const each=Math.trunc(x.p/n),add={[id]:{p:x.p-each*(n-1),q:1}};for(let j=1;j<n;j++)add[uid()+j]={n:x.n,p:each,q:1,o:x.o,k:x.k+j/100};patch(c,{items:add})}}
+async function editRec(){const c=cur,r=R.get(c),{act,v}=await ask('Endre kvittering',[{k:'s',l:'Butikk',v:r.store},{k:'d',l:'Dato',v:r.date,type:'date'},{k:'t',l:'Sum på kvitteringen',v:r.total!=null?numv(r.total):'',opt:1,mode:'decimal'}]);if(act==='ok')patch(c,{store:v.s,date:v.d,total:parse(v.t)})}
+
+let tt;function toast(m,undo){const t=$('toast');t.firstElementChild.textContent=m;const b=t.lastElementChild;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:4500)}
+
+/* ny kvittering */
+function known(){const m=new Map;for(const r of [...R.values()].filter(r=>!r.demo).sort((a,b)=>a.created-b.created))for(const x of items(r))if(x.o!=='u')m.set(key(x.n),x.o);return m}
+function add(d,demo){const id=uid(),m=demo?new Map:known(),its={};
+  (d.items||[]).forEach((x,k)=>{const p=Math.round(Number(x.price)*100);if(!isFinite(p)||(!p&&!x.name))return;const n=String(x.name||'Vare').slice(0,90),o=m.get(key(n));its['v'+k]={n,p,q:Math.max(1,Math.min(50,Math.round(Number(x.qty))||1)),o:o||'u',a:!!o,k}});
+  const total=d.total!=null&&isFinite(d.total)?Math.round(d.total*100):null,date=/^\d{4}-\d\d-\d\d$/.test(d.date)?d.date:today();
+  const dup=!demo&&total&&[...R.values()].some(r=>!r.demo&&r.total===total&&r.date===date);
+  const r={store:String(d.store||'Kvittering').slice(0,60),date,total,payer:me||'s',created:Date.now(),settled:null,items:its};if(demo)r.demo=true;
+  create(id,r);go(id);if(dup)toast('En kvittering med samme dato og sum ligger inne fra før.');return id}
+/* lesing av kvitteringstekst, uten AI */
+const AMT=/-?\s?(?:\d{1,3}(?:[ .\u00a0]\d{3})+|\d+)[,.]\d{2}(?!\d|\s?(?:l|kg|g|cl|dl|ml|stk|pk|x|%)(?![a-zæøå]))-?/gi;
+const amt=t=>{let v=parse(t.replace(/-$/,'')),neg=/-/.test(t);if(/[ \u00a0]/.test(t.trim().replace(/^-\s/,'-'))&&Math.abs(v)>=1000000)v=parse(t.trim().split(/[ \u00a0]/).pop());return neg?-Math.abs(v):v};
+function tolk(text){
+  const L=text.split(/\r?\n/).map(l=>l.replace(/[−–]/g,'-').replace(/\t/g,'  ').trim()).filter(Boolean),out=[];let store='',date=null,total=null,name='',prev=null;
+  for(const l of L){if(!store&&l.length<60&&/\b(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|n[æa]rbutikken|matkroken)\b/i.test(l)&&!/www|@|trumf/i.test(l))store=l.replace(/\s{2,}.*$/,'');
+    let m;if(!date&&(m=l.match(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d\d|\d\d)\b/))&&+m[2]<=12&&+m[1]<=31)date=`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+    if(!date&&(m=l.match(/\b20\d\d-\d\d-\d\d\b/)))date=m[0]}
+  for(let l of L){
+    if(/\b\d{1,2}[.\/-]\d{1,2}[.\/-](20)?\d\d\b/.test(l)&&!/[a-zæøå]{3,}.*\d,\d\d$/i.test(l))continue;
+    l=l.replace(/\s*(kr\.?|nok)(?=\s|$)/gi,' ').replace(/\s+(0|12|15|25)([,.]0+)?\s?%(?=\s+-?\d+[,.]\d\d(\s|$))/g,'  ').trim();
+    const a=[...l.matchAll(AMT)],last=a.length?amt(a[a.length-1][0]):null;
+    if(/^(sum|total(t|sum)?|å betale|til betaling|beløp|totalbeløp)\b/i.test(l)&&!/rabatt|mva/i.test(l)){if(last!=null){total=last;break}continue}
+    if(/^(del|sub)[ -]?(sum|total)/i.test(l))continue;
+    // "2 x 21,90  43,80" eller "0,452 kg x 39,90  18,03"
+    const q=l.match(/^(\d+(?:[,.]\d+)?)\s*(stk|kg|x|\*|à|@)[\s.]*(?:x|\*|à|@|kg|stk|\/|\s|-)*(?=\d)/i);
+    if(q&&!/[a-zæøå]{3,}/i.test(l.replace(/stk|kg/gi,''))){const kg=/kg/i.test(l)||/[,.]/.test(q[1]),n=kg?1:+q[1],rest=[...l.slice(q[0].length).matchAll(AMT)].map(x=>amt(x[0]));if(!rest.length)continue;
+      const sum=rest.length>1?rest[rest.length-1]:Math.round(rest[0]*parseFloat(q[1].replace(',','.')));
+      if(name){prev={name,qty:n,p:sum};out.push(prev);name=''}else if(prev)prev.qty=n;continue}
+    if(last==null){name=/[a-zæøå]{2}/i.test(l)&&l.length<60?l:'';continue}
+    let nm=l.slice(0,a[0].index).replace(/[\s.:;*-]+$/,'').trim();
+    if(/rabatt|kupong|avslag|tilbud|spart|medlemspris/i.test(nm||name)&&(last<0||/rabatt|kupong|avslag/i.test(nm||name))){const d=-Math.abs(last);if(prev&&!/total|handel|hele/i.test(nm)&&prev.p+d>=0)prev.p+=d;else out.push({name:nm||'Rabatt',qty:1,p:d});name='';continue}
+    if(/\b(mva|org\.?\s?nr|bank(axept|kort)?|visa|mastercard|trumf|bonus|saldo|veksel|kontant|kontokort|vipps|coopay|grunnlag|spart)\b/i.test(nm)){name='';continue}
+    if(/^(\+|tast)?\s*pant\b/i.test(nm)&&last>0&&prev){prev.p+=last;continue}
+    if(!nm)nm=name;name='';if(!/[a-zæøå]{2}/i.test(nm))continue;
+    let n=1,m;if(m=nm.match(/^(\d{1,2})\s*(?:x|stk)\s+(.+)/i)){n=+m[1];nm=m[2]}else if(m=nm.match(/^(.+?)(?:\s{2,}|\s+x\s?)(\d{1,2})(?:\s*(?:x|stk))?$/i)){n=+m[2];nm=m[1]}
+    prev={name:nm.replace(/\s{2,}/g,' ').trim(),qty:n,p:last};out.push(prev)}
+  return{store:store||'Kvittering',date,total:total==null?null:total/100,items:out.map(x=>({name:x.name,qty:x.qty,price:x.p/100}))}}
+const stat=t=>{$('stat').textContent=t};
+function read(text){const d=tolk(text);if(!d.items.length){$('txt').value=text.trim();$('tbox').hidden=false;stat('Fant ingen varer med pris. Teksten fra filen ligger over. Rett den og prøv igjen, eller skriv inn varene selv.');return}
+  stat('');$('txt').value='';$('tbox').hidden=true;add(d)}
+const busy=b=>['bfile','btext','bman','bread'].forEach(i=>$(i).disabled=b);
+const lib=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.append(s)});
+async function pdf(file){const b='./';if(!window.pdfjsLib)await lib(b+'pdf.min.js');if(!window.pdfjsWorker)await lib(b+'pdf.worker.min.js');
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;let text='';
+  for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n),rows=new Map;for(const t of (await pg.getTextContent()).items){if(!t.str?.trim())continue;const y=Math.round(t.transform[5]/3);const k=rows.has(y)?y:rows.has(y+1)?y+1:rows.has(y-1)?y-1:y;(rows.get(k)||rows.set(k,[]).get(k)).push([t.transform[4],t.str])}
+    text+=[...rows].sort((a,b)=>b[0]-a[0]).map(r=>r[1].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('  ')).join('\n')+'\n'}
+  return text}
+async function files(fs){fs=[...fs];if(!fs.length||$('bfile').disabled)return;busy(true);stat('Leser filen …');
+  try{for(const f of fs){let t='';
+    if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){t=await pdf(f);if(t.replace(/\s/g,'').length<20){stat('PDF-en er et bilde uten lesbar tekst. Lim inn teksten, eller skriv inn varene selv.');continue}}
+    else if(/^image\//.test(f.type)){stat('Bilder kan ikke leses her. Bruk PDF-eksporten, lim inn teksten eller skriv inn varene selv.');continue}
+    else{t=await f.text();if(/^\s*\{/.test(t)){const d=JSON.parse(t);if(d.app==='kvitteringsdeling'&&d.receipts){restore(d);continue}}
+      if(/html/.test(f.type)||/\.html?$/i.test(f.name)){const d=new DOMParser().parseFromString(t.replace(/<(br|\/tr|\/p|\/div|\/li)\b[^>]*>/gi,'\n$&').replace(/<\/t[dh]>/gi,'  $&'),'text/html');d.querySelectorAll('script,style').forEach(e=>e.remove());t=d.body.textContent}}
+    read(t)}}catch{stat('Filen kunne ikke åpnes. Prøv PDF, eller lim inn teksten.')}finally{busy(false)}}
+
+$('bfile').onclick=()=>$('file').click();$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';files(f)};
+$('btext').onclick=()=>{$('tbox').hidden=!$('tbox').hidden;if(!$('tbox').hidden)$('txt').focus()};$('bread').onclick=()=>$('txt').value.trim()?read($('txt').value):stat('Lim inn teksten først.');
+$('bman').onclick=()=>{add({store:'Ny kvittering',items:[]});editRec()};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');files(e.dataTransfer.files)};
+addEventListener('paste',e=>{if(!cur&&e.clipboardData?.files.length){e.preventDefault();files(e.clipboardData.files)}});
+$('bdemo').onclick=()=>add({store:'Eksempelbutikken',total:437.3,items:[['Lettmelk 1 l',2,43.8],['Grovbrød',1,39.9],['Kyllingfilet 700 g',1,109],['Proteinyoghurt',3,68.7],['Shampo',1,54.9],['Energidrikk m/pant',2,49.8],['Bananer 0,9 kg',1,22.3],['Norvegia 500 g',1,48.9]].map(([name,qty,price])=>({name,qty,price}))},true);
+$('back').onclick=()=>go(null);$('rdel').onclick=()=>kill(cur);$('redit').onclick=editRec;$('iadd').onclick=()=>editItem();
+for(const p of 'si')$('p'+p).onclick=()=>{patch(cur,{payer:p})};
+$('rest').onclick=()=>{const u=items(R.get(cur)).filter(x=>x.o==='u').map(x=>x.id);u.length?assign(u,'f'):go(null)};$('undo').onclick=()=>{const w=undo.pop();if(w)patch(cur,{items:w})};
+$('wfix').onclick=e=>patch(cur,{items:{[uid()]:{n:'Differanse',p:+e.target.dataset.d,q:1,o:'f',k:Date.now()}}});
+$('bset').onclick=()=>{const ids=[...R].filter(([,r])=>!r.demo&&!r.settled&&!tot(r).n).map(x=>x[0]),t=Date.now();for(const i of ids)patch(i,{settled:t});toast(`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} gjort opp`,()=>ids.forEach(i=>patch(i,{settled:null})))};
+$('vipps').onclick=()=>{const {b}=balance(),t=numv(Math.abs(b)),cr=b>0?'s':'i',de=other[cr],h=me===de?`Send til ${NAME[cr]} i Vipps.`:`Velg «Be om» og ${NAME[de]} i Vipps.`;toast(`${t} kr. ${h}`);navigator.clipboard?.writeText(t).then(()=>toast(`${t} er kopiert. ${h}`),()=>{})};
+$('bcopy').onclick=async()=>{const {b}=balance(),rs=[...R.values()].filter(r=>!r.demo&&!r.settled&&!tot(r).n).sort((a,b)=>a.date.localeCompare(b.date));
+  const t=[`${b>0?'Ida':'Sindre'} skylder ${b>0?'Sindre':'Ida'} ${kr(Math.abs(b))} kr`,...rs.map(r=>{const d=other[r.payer],m=items(r).filter(x=>x.o===d),t=tot(r);return `\n${r.store}, ${dato(r.date)}. Betalt av ${NAME[r.payer]}: ${kr(t.all)}\n${m.map(x=>`${x.n}: ${kr(x.p)}\n`).join('')}Halvparten av felles: ${kr(t.f/2)}\n${NAME[d]} skylder: ${kr(owed(r))}`})].join('\n');
+  if(navigator.share)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t);toast('Oversikten er kopiert')}catch{toast('Kunne ikke dele oversikten')}};
+$('bexp').onclick=async()=>{const f=new File([JSON.stringify({app:'kvitteringsdeling',v:1,receipts:dump()})],`kvitteringer-${today()}.json`,{type:'application/json'}),ok=()=>{ls.set('backup',Date.now());draw()};
+  if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return ok()}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);ok()};
+$('bimp').onclick=()=>$('file').click();
+function restore(d){let n=0;for(const id in d.receipts)if(/^\w+$/.test(id)&&valid(d.receipts[id])&&!R.has(id)){R.set(id,d.receipts[id]);n++}save();draw();stat(n?`${n} ${n===1?'kvittering':'kvitteringer'} hentet fra sikkerhetskopien.`:'Alt i sikkerhetskopien ligger her fra før.')}
+
+/* oppstart */
+load();fromHash();draw();
+addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(/[?&]delt/.test(location.search))(async()=>{try{const c=await caches.open('delt'),x=await c.match('delt');history.replaceState(null,'','./');if(x){await c.delete('delt');const b=await x.blob();files([new File([b],decodeURIComponent(x.headers.get('x-navn')||'delt.pdf'),{type:b.type})])}}catch{}})();
+}
+</script></body></html>
