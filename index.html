@@ -31,6 +31,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #dnote{margin:6px 0 0;color:var(--dim);font-size:15px}#settle{margin-top:18px}
 #vipps{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:10px 18px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
 #home .q{background:var(--paper)}
+#krav>div{background:var(--paper);border-radius:16px;padding:16px;margin-top:16px}#krav b{display:block}#krav p{margin:2px 0 0;font-size:15px;color:var(--dim)}#krav .row{margin-top:12px}#krav .q{background:var(--soft)}
 #drop{background:var(--paper);border-radius:16px;padding:16px 16px 8px;outline:2px solid transparent}#drop.over{outline-color:var(--acc)}
 #drop p{margin:12px 0 0;color:var(--dim);font-size:15px}
 #nyh{margin:0 0 12px;font-size:17px}#bcam{background:var(--soft);color:var(--ink);margin-top:8px}#bfile,#bcam{width:100%;min-height:60px;font-size:18px;display:flex;gap:10px;align-items:center;justify-content:center}
@@ -47,7 +48,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 </style>
 <main id="home">
 <header><div class="w"><div class="top"><h1>Kvitteringsdeling</h1><button id="dstat" class="q">Del</button></div><div id="debt">Henter kvitteringer …</div><div id="sum" class="big num"></div><p id="dnote"></p>
-<div class="row" id="settle" hidden><a id="vipps" href="vipps://">Be om i Vipps</a><button id="bset" class="q">Merk som gjort opp</button><button id="bcopy" class="t">Send oversikt</button></div></div></header>
+<div class="row" id="settle" hidden><a id="vipps" href="vipps://">Be om i Vipps</a><button id="bset" class="q">Merk som gjort opp</button><button id="bcopy" class="t">Send oversikt</button></div><div id="krav" aria-live="polite"></div></div></header>
 <div class="w"><section id="add"><div id="drop">
 <h2 id="nyh">Ny kvittering</h2><button id="bfile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Trumf eller Coop</button>
 <button id="bcam"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Ta bilde</button>
@@ -128,7 +129,7 @@ dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);widt
 {
 const $=id=>document.getElementById(id),R=new Map(),NAME={s:'Sindre',i:'Ida',f:'Felles'},other={s:'i',i:'s'};
 let cur=null,undo=[],dragging=null,act=null,seen=null;const fresh=new Set;let me='s';
-const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 const kr=o=>{const n=Math.round(o),a=Math.abs(n);return(n<0?'−':'')+String(Math.floor(a/100)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+','+String(a%100).padStart(2,'0')};
 const parse=t=>{const s=String(t).replace(/[−–]/g,'-').replace(/[^\d,.\-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return s&&isFinite(s)?Math.round(+s*100):null};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -153,23 +154,42 @@ function kill(id){const r=R.get(id);R.delete(id);if(D&&!r.demo){D.x[id]=1;saveD(
 
 /* tegning */
 function draw(){if(dragging)return;cur&&R.has(cur)?drawRec():drawHome()}
+/* krav: "tid:beløp i øre" på hver kvittering det gjelder. Pluss betyr at Ida skylder Sindre. */
+const kravAv=r=>{const m=!r.demo&&!r.settled&&/^(\d+):(-?\d+)$/.exec(r.krav||'');return m?{t:+m[1],b:+m[2]}:null};
+const alleKrav=()=>{const m=new Map;for(const [id,r] of R){const k=kravAv(r);if(k)(m.get(r.krav)||m.set(r.krav,{...k,ids:[]}).get(r.krav)).ids.push(id)}return[...m.values()].sort((a,b)=>a.t-b.t)};
+const klare=()=>[...R].filter(([,r])=>!r.demo&&!r.settled&&!kravAv(r)&&!tot(r).n).map(x=>x[0]);
+const netto=ids=>Math.round(ids.reduce((a,i)=>{const r=R.get(i);return a+(r.payer==='s'?1:-1)*owed(r)},0));
 function balance(){let b=0,n=0,p=0;for(const r of R.values()){if(r.demo||r.settled)continue;if(tot(r).n){p++;continue}n++;b+=(r.payer==='s'?1:-1)*owed(r)}return{b:Math.round(b),n,p}}
 function drawHome(){
   $('home').hidden=false;$('rec').hidden=true;
   const {b,n,p}=balance(),a=Math.abs(b);
   const cr=b>0?'s':'i',de=other[cr];
   names($('debt'),!b?(p&&!n?'Ingenting er fordelt ennå':'Dere er skuls'):me===cr?`${NAME[de]} skylder deg`:me===de?`Du skylder ${NAME[cr]}`:`${NAME[de]} skylder ${NAME[cr]}`);
-  $('vipps').textContent=me===de?`Betal ${NAME[cr]} i Vipps`:`Be ${NAME[de]} om det i Vipps`;
+  const ks=alleKrav(),ny=netto(klare()),nc=ny>0?'s':'i',nd=other[nc];$('vipps').textContent=me===nd?`Betal ${NAME[nc]}${ks.length?` ${kr(Math.abs(ny))} kr til`:''} i Vipps`:`Be ${NAME[nd]} om ${ks.length?`${kr(Math.abs(ny))} kr til`:'det'} i Vipps`;tegnKrav(ks);$('bset').textContent=ks.length?'Merk alt som gjort opp':'Merk som gjort opp';
   $('debt').className=b?'':'even';$('sum').hidden=!b;amount($('sum'),a);
   $('dnote').textContent=[n?`Fra ${n} ferdig ${n===1?'fordelt kvittering':'fordelte kvitteringer'}.`:'',p?`${p} gjenstår å fordele.`:''].filter(Boolean).join(' ');
-  $('settle').hidden=!n;$('bcopy').hidden=$('vipps').hidden=!b;
+  $('settle').hidden=!n;$('bcopy').hidden=!b;$('vipps').hidden=!ny;
   const all=[...R].sort((x,y)=>String(y[1].date).localeCompare(String(x[1].date))||y[1].created-x[1].created),li=([id,r])=>{
     const t=tot(r),l=el('li'),bt=el('button'),o=owed(r);
-    bt.append(el('span','',r.store||'Kvittering'),el('span','num',kr(t.all)),el('small','',`${dato(r.date)}, betalt av ${NAME[r.payer]}`),el('small',t.n?'todo':'num',t.n?`${t.n} igjen`:`${NAME[other[r.payer]]}: ${kr(o)}`));
+    bt.append(el('span','',r.store||'Kvittering'),el('span','num',kr(t.all)),el('small','',`${dato(r.date)}, betalt av ${NAME[r.payer]}${kravAv(r)?', krav sendt':''}`),el('small',t.n?'todo':'num',t.n?`${t.n} igjen`:`${NAME[other[r.payer]]}: ${kr(o)}`));
     bt.onclick=()=>go(id);l.append(bt);return l};
   const op=all.filter(x=>!x[1].settled),dn=all.filter(x=>x[1].settled);
   $('open').replaceChildren(...op.map(li));$('done').replaceChildren(...dn.map(li));$('old').hidden=!dn.length;$('oh').hidden=!op.length;$('empty').hidden=all.length>0;const bk=+ls.get('backup');$('bkd').textContent=bk?'Sist lagret '+new Date(bk).toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):'';
 }
+function tegnKrav(ks){
+  const ut=[],dag=t=>new Date(t).toLocaleDateString('nb-NO',{day:'numeric',month:'long'}),kn=(t,c,f)=>{const b=el('button',c,t);b.onclick=f;return b};
+  const kort=(tittel,tekst,...k)=>{const d=el('div'),r=el('div','row');d.append(el('b','',tittel));if(tekst)d.append(el('p','',tekst));r.append(...k);d.append(r);ut.push(d)};
+  const s=sporsmal();if(s){const cr=s.b>0?'s':'i',de=other[cr],v=kr(Math.abs(s.b)),jeg=me===de;
+    kort(jeg?`Betalte du ${v} kr til ${NAME[cr]}?`:`Sendte du kravet på ${v} kr til ${NAME[de]}?`,jeg?'':'Da husker appen det til det er betalt.',kn(jeg?'Ja, betalt':'Ja, sendt','',()=>{ls.del('spor');jeg?betalt(s.ids):sendt(s)}),kn('Nei','q',()=>{ls.del('spor');draw()}))}
+  for(const k of ks){const cr=k.b>0?'s':'i',de=other[cr],v=kr(Math.abs(k.b)),jeg=me===de,na=netto(k.ids),uf=k.ids.some(i=>tot(R.get(i)).n);
+    kort(jeg?`${NAME[cr]} har bedt om ${v} kr`:`Bedt ${NAME[de]} om ${v} kr`,`${dag(k.t)}, ${k.ids.length} ${k.ids.length===1?'kvittering':'kvitteringer'}.${na!==k.b||uf?` Kvitteringene er endret siden. Nå ville det blitt ${kr(Math.abs(na))} kr${na*k.b<0?' den andre veien':''}.`:''}`,kn(jeg?'Jeg har betalt':'Betalt','',()=>betalt(k.ids)),kn('Fjern kravet','t',()=>endre(k.ids,()=>({krav:null}),'Kravet er fjernet. Husk å trekke det i Vipps også.')))}
+  $('krav').replaceChildren(...ut)}
+/* spørsmålet lagres, siden appen kan bli lukket mens Vipps er åpen */
+function sporsmal(){let s;try{s=JSON.parse(ls.get('spor')||'null')}catch{}if(!s||!Array.isArray(s.ids)||!Number.isFinite(s.b))return null;if(s.ids.length&&s.ids.every(i=>R.has(i)&&!R.get(i).settled&&!kravAv(R.get(i))))return s;return null}
+function endre(ids,f,t){const for_=ids.map(i=>[i,{settled:R.get(i).settled??null,krav:R.get(i).krav??null}]);for(const i of ids)patch(i,f(R.get(i)));toast(t,()=>for_.forEach(([i,v])=>patch(i,v)))}
+const sendt=s=>{const v=`${Date.now()}:${s.b}`;endre(s.ids,()=>({krav:v}),'Kravet er notert')};
+// varer som ikke er fordelt, skal ikke forsvinne i oppgjøret
+const betalt=ids=>{const t=Date.now(),n=ids.filter(i=>!tot(R.get(i)).n).length;endre(ids,r=>tot(r).n?{krav:null}:{settled:t},`${n} ${n===1?'kvittering':'kvitteringer'} gjort opp`)};
 function rowEl(x,on){
   const l=el('li',[on?'on':'',fresh.has(x.id)?'new':''].join(' ').trim());l.dataset.i=x.id;l.dataset.o=x.o;const p=el('button','p'),nm=el('b','',x.n);
   const sub=[x.q>1?x.q+' stk':'',x.a?'som sist':''].filter(Boolean).join(', ');if(sub)nm.append(el('small','',sub));
@@ -323,10 +343,10 @@ for(const p of 'si')$('p'+p).onclick=()=>{patch(cur,{payer:p})};
 $('rest').onclick=()=>{const u=items(R.get(cur)).filter(x=>x.o==='u').map(x=>x.id);u.length?(act=null,assign(u,'f')):ut()};$('undo').onclick=angre;
 $('wfix').onclick=e=>patch(cur,{items:{[uid()]:{n:'Differanse',p:+e.target.dataset.d,q:1,o:'f',k:Date.now()}}});
 const samme=r=>r?.settled?[...R].filter(([,x])=>x.settled===r.settled).map(x=>x[0]):[];
-const tilbake=ids=>{const t=R.get(cur).settled;for(const i of ids)patch(i,{settled:null});toast(`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} flyttet tilbake`,()=>ids.forEach(i=>patch(i,{settled:t})))};
+const tilbake=ids=>{const hele=ids.length===samme(R.get(cur)).length;endre(ids,()=>hele?{settled:null}:{settled:null,krav:null},`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} flyttet tilbake`)};
 $('oen').onclick=()=>tilbake([cur]);$('oalle').onclick=()=>tilbake(samme(R.get(cur)));
 $('bset').onclick=()=>{const ids=[...R].filter(([,r])=>!r.demo&&!r.settled&&!tot(r).n).map(x=>x[0]),t=Date.now();for(const i of ids)patch(i,{settled:t});toast(`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} gjort opp`,()=>ids.forEach(i=>patch(i,{settled:null})))};
-$('vipps').onclick=()=>{const {b}=balance(),t=numv(Math.abs(b)),cr=b>0?'s':'i',de=other[cr],h=me===de?`Send til ${NAME[cr]} i Vipps.`:`Velg «Be om» og ${NAME[de]} i Vipps.`;toast(`${t} kr. ${h}`);navigator.clipboard?.writeText(t).then(()=>toast(`${t} er kopiert. ${h}`),()=>{})};
+$('vipps').onclick=()=>{const ids=klare(),b=netto(ids);ls.set('spor',JSON.stringify({ids,b}));setTimeout(draw,600);const t=numv(Math.abs(b)),cr=b>0?'s':'i',de=other[cr],h=me===de?`Send til ${NAME[cr]} i Vipps.`:`Velg «Be om» og ${NAME[de]} i Vipps.`;toast(`${t} kr. ${h}`);navigator.clipboard?.writeText(t).then(()=>toast(`${t} er kopiert. ${h}`),()=>{})};
 $('bcopy').onclick=async()=>{const {b}=balance(),rs=[...R.values()].filter(r=>!r.demo&&!r.settled&&!tot(r).n).sort((a,b)=>a.date.localeCompare(b.date));
   const t=[`${b>0?'Ida':'Sindre'} skylder ${b>0?'Sindre':'Ida'} ${kr(Math.abs(b))} kr`,...rs.map(r=>{const d=other[r.payer],m=items(r).filter(x=>x.o===d),t=tot(r);return `\n${r.store}, ${dato(r.date)}. Betalt av ${NAME[r.payer]}: ${kr(t.all)}\n${m.map(x=>`${x.n}: ${kr(x.p)}\n`).join('')}Halvparten av felles: ${kr(t.f/2)}\n${NAME[d]} skylder: ${kr(owed(r))}`})].join('\n');
   if(navigator.share)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
