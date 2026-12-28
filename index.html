@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nb" data-theme="dark"><head><meta charset="utf-8"><title>Kvitteringsdeling</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com/v1/projects/kvitteringsdeling/; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com/v1/projects/kvitteringsdeling/ https://kvitteringsdeling-varsel.kvitteringsdeling.workers.dev/; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Kvitteringer"><meta name="theme-color" content="#0f1115">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eceff3,#0f1115);--paper:light-dark(#fff,#1b1e24);--ink:light-dark(#15171c,#f1f3f6);--dim:light-dark(#575d68,#a4abb7);--soft:light-dark(#f1f3f6,#282c34);--line:light-dark(#e0e4ea,#30353e);--acc:light-dark(#1d5fe0,#8db4ff);--bad:light-dark(#943a00,#ffb27a);--badb:light-dark(#fff0e2,#3b2413);
@@ -197,7 +197,7 @@ function tegnKrav(ks){
   $('krav').replaceChildren(...ut)}
 /* spørsmålet lagres, siden appen kan bli lukket mens Vipps er åpen */
 function sporsmal(){let s;try{s=JSON.parse(ls.get('spor')||'null')}catch{}if(!s||!Array.isArray(s.ids)||!Number.isFinite(s.b))return null;if(s.ids.length&&s.ids.every(i=>R.has(i)&&!R.get(i).settled&&!kravAv(R.get(i))))return s;return null}
-function endre(ids,f,t){const for_=ids.map(i=>[i,{settled:R.get(i).settled??null,krav:R.get(i).krav??null}]);for(const i of ids)patch(i,f(R.get(i)));toast(t,()=>for_.forEach(([i,v])=>patch(i,v)))}
+function endre(ids,f,t){const for_=ids.map(i=>[i,{settled:R.get(i).settled??null,krav:R.get(i).krav??null}]);for(const i of ids)patch(i,f(R.get(i)));varsle('opp',for_.filter(([i,v])=>!v.settled&&R.get(i).settled).map(x=>x[0]));toast(t,()=>for_.forEach(([i,v])=>patch(i,v)))}
 const sendt=s=>{const v=`${Date.now()}:${s.b}`;endre(s.ids,()=>({krav:v}),'Kravet er notert')};
 // varer som ikke er fordelt, skal ikke forsvinne i oppgjøret
 const betalt=ids=>{const t=Date.now(),n=ids.filter(i=>!tot(R.get(i)).n).length;endre(ids,r=>tot(r).n?{krav:null}:{settled:t},`${n} ${n===1?'kvittering':'kvitteringer'} gjort opp`)};
@@ -318,7 +318,7 @@ function add(d,demo){const id=uid(),m=demo?new Map:known(),its={};
   const total=d.total!=null&&isFinite(d.total)?Math.round(d.total*100):null,date=/^\d{4}-\d\d-\d\d$/.test(d.date)?d.date:today();
   const dup=!demo&&total&&[...R.values()].some(r=>!r.demo&&r.total===total&&r.date===date);
   const r={store:String(d.store||'Kvittering').slice(0,60),date,total,payer:me||'s',created:Date.now(),settled:null,items:its};if(demo)r.demo=true;
-  create(id,r);go(id);if(dup)toast('En kvittering med samme dato og sum ligger inne fra før.');return id}
+  create(id,r);if(!demo)varsle('ny',[id]);go(id);if(dup)toast('En kvittering med samme dato og sum ligger inne fra før.');return id}
 /* lesing av kvitteringstekst, uten AI */
 const AMT=/-?\s?(?:\d{1,3}(?:[ .\u00a0]\d{3})+|\d+)[,.]\d{2}(?!\d|\s?(?:l|kg|g|cl|dl|ml|stk|pk|x|%)(?![a-zæøå]))-?/gi;
 const amt=t=>{let v=parse(t.replace(/-$/,'')),neg=/-/.test(t);if(/[ \u00a0]/.test(t.trim().replace(/^-\s/,'-'))&&Math.abs(v)>=1000000)v=parse(t.trim().split(/[ \u00a0]/).pop());return neg?-Math.abs(v):v};
@@ -399,7 +399,7 @@ $('wfix').onclick=e=>patch(cur,{items:{[uid()]:{n:'Differanse',p:+e.target.datas
 const samme=r=>r?.settled?[...R].filter(([,x])=>x.settled===r.settled).map(x=>x[0]):[];
 const tilbake=ids=>{const hele=ids.length===samme(R.get(cur)).length;endre(ids,()=>hele?{settled:null}:{settled:null,krav:null},`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} flyttet tilbake`)};
 $('oen').onclick=()=>tilbake([cur]);$('oalle').onclick=()=>tilbake(samme(R.get(cur)));
-$('bset').onclick=()=>{const ids=[...R].filter(([,r])=>!r.demo&&!r.settled&&!tot(r).n).map(x=>x[0]),t=Date.now();for(const i of ids)patch(i,{settled:t});toast(`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} gjort opp`,()=>ids.forEach(i=>patch(i,{settled:null})))};
+$('bset').onclick=()=>{const ids=[...R].filter(([,r])=>!r.demo&&!r.settled&&!tot(r).n).map(x=>x[0]),t=Date.now();for(const i of ids)patch(i,{settled:t});varsle('opp',ids);toast(`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} gjort opp`,()=>ids.forEach(i=>patch(i,{settled:null})))};
 $('vipps').onclick=()=>{const ids=klare(),b=netto(ids);ls.set('spor',JSON.stringify({ids,b}));setTimeout(draw,600);const t=numv(Math.abs(b)),cr=b>0?'s':'i',de=other[cr],h=me===de?`Send til ${NAME[cr]} i Vipps.`:`Velg «Be om» og ${NAME[de]} i Vipps.`;toast(`${t} kr. ${h}`);navigator.clipboard?.writeText(t).then(()=>toast(`${t} er kopiert. ${h}`),()=>{})};
 $('bcopy').onclick=async()=>{const {b}=balance(),rs=[...R.values()].filter(r=>!r.demo&&!r.settled&&!tot(r).n).sort((a,b)=>a.date.localeCompare(b.date));
   const t=[`${b>0?'Ida':'Sindre'} skylder ${b>0?'Sindre':'Ida'} ${kr(Math.abs(b))} kr`,...rs.map(r=>{const d=other[r.payer],m=items(r).filter(x=>x.o===d),t=tot(r);return `\n${r.store}, ${dato(r.date)}. Betalt av ${NAME[r.payer]}: ${kr(t.all)}\n${m.map(x=>`${x.n}: ${kr(x.p)}\n`).join('')}Halvparten av felles: ${kr(t.f/2)}\n${NAME[d]} skylder: ${kr(owed(r))}`})].join('\n');
@@ -416,7 +416,7 @@ function restore(d){let n=0;for(const id in d.receipts)if(/^\w+$/.test(id)&&vali
 const DKEY='deling-v1',ROT='projects/kvitteringsdeling/databases/(default)/documents',FS='https://firestore.googleapis.com/v1/'+ROT;
 const enc=new TextEncoder,dec=new TextDecoder;
 const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s)},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const kode64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unkode=s=>un64(s.replace(/-/g,'+').replace(/_/g,'/')+'=');
+const kode64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unkode=s=>un64(s.replace(/-/g,'+').replace(/_/g,'/'));
 let D=null,N=null,synkT,synker=false,feil=0,sist=0,venter=null; // D: {k: kode, c: sist sett tid, b: sist synkede versjoner, x: slettet her}
 const lagD=k=>({k,c:'',b:{},x:{}}),loadD=()=>{try{const d=JSON.parse(ls.get(DKEY)||'null');D=d&&/^[\w-]{43}$/.test(d.k)?d:null}catch{D=null}if(!D)N=null};
 const saveD=()=>{if(D)ls.set(DKEY,JSON.stringify(D));else try{localStorage.removeItem(DKEY)}catch{}};
@@ -435,10 +435,10 @@ const lik=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!
 // begge har endret siden sist: behold det som er endret her, og ta resten fra den andre
 const flett=(b,her,der)=>{const o={};for(const k of new Set([...Object.keys(her),...Object.keys(der)])){const x=her[k],y=der[k],z=b?.[k],v=x&&y&&typeof x==='object'&&typeof y==='object'?flett(z,x,y):lik(x,z)?y:x;if(v!==undefined)o[k]=v}return o};
 function synk(){clearTimeout(synkT);if(!D||synker)return Promise.resolve();synker=true;
-  const kjor=async()=>{loadD();if(!D)return;const n=await nokler(D.k);let igjen=true;
+  const kjor=async()=>{loadD();if(!D)return;const n=await nokler(D.k);let igjen=true;if(!D.p){D.p={};D.c=''}
     for(let i=0;igjen&&i<4;i++){igjen=false;const d=D,ny=await hent(n,d.c&&new Date(new Date(d.c)-6e4).toISOString());if(D!==d)return;let endret=false;
-      for(const x of ny){if(x.t>d.c)d.c=x.t;const b=d.b[x.rid];if(b?.u===x.u||x.rid==='start')continue;let o;try{o=await apne(n,x.rid,x.c)}catch{continue}if(D!==d)return;
-        if(x.rid==='slutt'){D=N=null;saveD();toast('Delingen er avsluttet. Kvitteringene dine ligger fortsatt her.');return}
+      for(const x of ny){if(x.t>d.c)d.c=x.t;if(x.rid.startsWith('varsel_')){try{const o=await apne(n,x.rid,x.c);if(D!==d)return;if(o.p)d.p[x.rid]=o.p;else{delete d.p[x.rid];if(V?.r===x.rid){V=null;ls.del(VKEY)}}}catch{}continue}const b=d.b[x.rid];if(b?.u===x.u||x.rid==='start')continue;let o;try{o=await apne(n,x.rid,x.c)}catch{continue}if(D!==d)return;
+        if(x.rid==='slutt'){D=N=null;saveD();varselAv();toast('Delingen er avsluttet. Kvitteringene dine ligger fortsatt her.');return}
         const der=o?.r&&valid(o.r)?o.r:null,her=R.get(x.rid),bv=b?b.v:null;
         if(!her?d.x[x.rid]!==1:lik(her,bv)){if(der){if(!lik(her,der)){R.set(x.rid,der);endret=true}}else if(her){R.delete(x.rid);endret=true}}
         else if(her&&der){const f=bv?flett(bv,her,der):merge(her,der);if(valid(f)&&!lik(f,her)){R.set(x.rid,f);endret=true}}
@@ -446,13 +446,53 @@ function synk(){clearTimeout(synkT);if(!D||synker)return Promise.resolve();synke
       if(endret){store();if(cur&&!R.has(cur)){go(null);toast('Kvitteringen er slettet på den andre telefonen')}else draw()}
       const ut=[...R].filter(([id,r])=>!r.demo&&!lik(r,d.b[id]?.v)).map(([id,r])=>[id,r]);for(const id in d.x)if(!R.has(id)&&d.b[id]?.v)ut.push([id,null]);else if(R.has(id)||!d.b[id])delete d.x[id];
       for(const [id,r] of ut){try{const u=await send(n,id,{r},d.b[id]?.u||'');if(D!==d)return;d.b[id]={v:r,u};if(!r)delete d.x[id]}catch(e){if(!e.krasj)throw e;igjen=true}}
+      if(V){const {r,...v}=V,vil={m:me,...v};if(!lik(d.p[r],vil)){await send(n,r,{p:vil});if(D!==d)return;if(V?.r===r)d.p[r]=vil}}
       saveD()}
-    if(igjen)throw Error('konflikt');feil=0;sist=Date.now()};
+    if(igjen)throw Error('konflikt');feil=0;sist=Date.now();const d=D;await sendVarsler(n,d).catch(()=>{});if(D===d)saveD()};
   return(navigator.locks?navigator.locks.request('synk',kjor):kjor()).catch(()=>{feil++}).finally(()=>{synker=false;visStatus();planlegg(Math.min(10*2**feil,300)*1000)})}
 function planlegg(ms){clearTimeout(synkT);if(D&&!document.hidden)synkT=setTimeout(synk,ms)}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch{toast('Endringen ble ikke lagret. Nettleseren er full eller i privat modus.')}};
-document.addEventListener('visibilitychange',()=>planlegg(0));addEventListener('online',()=>{feil=0;planlegg(0)});
+document.addEventListener('visibilitychange',()=>{planlegg(0);if(document.hidden&&lesJ(KOE,[]).length)synk()});addEventListener('online',()=>{feil=0;planlegg(0)});
 const visStatus=()=>{const t=!D?`Del med ${NAME[other[me]]}`:feil?'Ikke synket':sist?`Delt med ${NAME[other[me]]}`:'Synker …';$('dstat').textContent=t;$('dstat').classList.toggle('av',!!D&&feil>0);const s=$('dd').querySelector('[data-stat]');if(s)s.textContent=!D?'':feil?'Får ikke kontakt akkurat nå. Endringene ligger trygt her og sendes senere.':sist?'Alt er synket kl. '+new Date(sist).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})+'.':'Synker …'};
+
+/* varsler: hver telefon lager sitt eget varselnøkkelpar og legger det i den krypterte delingen.
+   Den andre telefonen forsegler varselet med det. RELE sender det bare videre og kan ikke lese det. Tom RELE = av. */
+const RELE='https://kvitteringsdeling-varsel.kvitteringsdeling.workers.dev/';
+const VKEY='varsel-v1',KOE='varsel-ko',lesJ=(k,x)=>{try{return JSON.parse(ls.get(k)||'null')??x}catch{return x}};
+let V=lesJ(VKEY,null),vnokkel=null; // V: {r: dokument, e: adresse, k og a: nøkler til telefonen, j: signeringsnøkkel}
+const skjot=(...a)=>{const u=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){u.set(x,i);i+=x.length}return u};
+const EC={name:'ECDH',namedCurve:'P-256'},ES={name:'ECDSA',namedCurve:'P-256'},offentlig=j=>skjot([4],unkode(j.x),unkode(j.y));
+const lagNokkel=async()=>{const p=await crypto.subtle.generateKey(ES,true,['sign']),{x,y,d}=await crypto.subtle.exportKey('jwk',p.privateKey);return{x,y,d}};
+// RFC 8291. Innholdet fylles ut til fast lengde, så den ikke røper noe.
+async function forsegl(til,o){const ut=unkode(til.k),e=await crypto.subtle.generateKey(EC,false,['deriveBits']),min=new Uint8Array(await crypto.subtle.exportKey('raw',e.publicKey)),salt=crypto.getRandomValues(new Uint8Array(16));
+  const hk=async(ikm,salt,info,n)=>new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']),n*8));
+  const felles=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:await crypto.subtle.importKey('raw',ut,EC,false,[])},e.privateKey,256)),ikm=await hk(felles,unkode(til.a),skjot(enc.encode('WebPush: info\0'),ut,min),32);
+  const key=await crypto.subtle.importKey('raw',await hk(ikm,salt,enc.encode('Content-Encoding: aes128gcm\0'),16),'AES-GCM',false,['encrypt']),iv=await hk(ikm,salt,enc.encode('Content-Encoding: nonce\0'),12),t=enc.encode(JSON.stringify(o)),fyll=new Uint8Array(Math.max(1,1024-t.length));fyll[0]=2;
+  return skjot(salt,[0,0,16,0,65],min,new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,skjot(t,fyll))))}
+// Apple vil at samme signatur brukes i minst en time
+async function signatur(til){const aud=new URL(til.e).origin,k=kode64(offentlig(til.j)),na=Math.floor(Date.now()/1000),l=lesJ('varsel-sign',{}),g=l[k];if(g&&g.aud===aud&&g.exp>na+3600)return g.a;
+  const d=[{typ:'JWT',alg:'ES256'},{aud,exp:na+43200,sub:'https://kvitteringsdeling.web.app'}].map(x=>kode64(enc.encode(JSON.stringify(x)))).join('.'),n=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',...til.j},ES,false,['sign']);
+  const a=`vapid t=${d}.${kode64(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},n,enc.encode(d))))}, k=${k}`;ls.set('varsel-sign',JSON.stringify({[k]:{aud,exp:na+43200,a}}));return a}
+const dytt=async(til,o)=>(await fetch(RELE,{method:'POST',credentials:'omit',headers:{'content-type':'application/json'},body:JSON.stringify({e:til.e,a:await signatur(til),b:b64(await forsegl(til,o))}),signal:AbortSignal.timeout(12000)})).status;
+// køen ligger på telefonen til kvitteringen er synket. Et oppgjør venter til angrefristen er ute, og en ny kvittering til du er ferdig med den.
+const varsle=(x,ids)=>{if(!RELE||!D)return;const t=Date.now(),ko=lesJ(KOE,[]).filter(h=>!(h.x===x&&ids.includes(h.i)));for(const i of ids)if(R.has(i)&&!R.get(i).demo)ko.push({x,i,t,n:0});ls.set(KOE,JSON.stringify(ko))};
+async function sendVarsler(n,d){const ko=lesJ(KOE,[]),na=Date.now(),mal=Object.entries(d.p).filter(([,p])=>p.m===other[me]);if(!RELE||!ko.length)return;const igjen=[],klar=[];
+  for(const h of ko){const r=R.get(h.i);if(!mal.length||!r||na-h.t>864e5||h.n>4||(h.x==='opp')!==!!r.settled)continue;(!lik(r,d.b[h.i]?.v)||!document.hidden&&(h.x==='opp'?na-h.t<7000:cur===h.i)?igjen:klar).push(h)}
+  for(const x of ['ny','opp']){const g=klar.filter(h=>h.x===x),m=g.length;if(!m)continue;const r=R.get(g[0].i),t=tot(r),hvem=NAME[me];
+    const o=x==='ny'?{t:`${hvem} la til ${m===1?'en kvittering':m+' kvitteringer'}`,b:m===1?`${r.store}, ${kr(t.all)} kr${t.n?`. ${t.n} ${t.n===1?'vare':'varer'} gjenstår å fordele`:''}`:'Åpne for å se dem'}:{t:`${hvem} har gjort opp`,b:m===1?`${r.store}, ${dato(r.date)}`:`${m} kvitteringer`};
+    o.i=m===1?g[0].i:'';o.g=x+o.i;let ok=true;
+    for(const [rid,p] of mal)try{const s=await dytt(p,o);if(s===410){delete d.p[rid];await send(n,rid,{p:null})}else if(s!==204)ok=false}catch{ok=false}
+    if(!ok)igjen.push(...g.map(h=>({...h,n:h.n+1})))}
+  // noe kan ha kommet til mens vi sendte
+  ls.set(KOE,JSON.stringify([...igjen,...lesJ(KOE,[]).filter(h=>!ko.some(q=>q.x===h.x&&q.i===h.i&&q.t===h.t))]))}
+async function varselPa(){if(await Notification.requestPermission()!=='granted')throw 'nei';const j=await(vnokkel??=lagNokkel()),reg=await navigator.serviceWorker.ready;await(await reg.pushManager.getSubscription())?.unsubscribe();
+  const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:offentlig(j)}),q=s.toJSON(),v={r:'varsel_'+uid(),e:q.endpoint,k:q.keys.p256dh,a:q.keys.auth,j};vnokkel=null;
+  // det første varselet går hele veien rundt, så vi vet at alt virker
+  if(await dytt(v,{t:'Varsler er på',b:`Du får beskjed når ${NAME[other[me]]} legger til en kvittering eller gjør opp.`,i:'',g:'start'}).catch(()=>0)!==204){await s.unsubscribe();throw 'nett'}
+  V=v;ls.set(VKEY,JSON.stringify(V));await synk()}
+async function varselAv(){const v=V,d=D;V=null;ls.del(VKEY);if(!v)return;try{await(await(await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe()}catch{}
+  if(d){if(d.p)delete d.p[v.r];if(D===d)saveD();try{await send(await nokler(d.k),v.r,{p:null})}catch{}}}
+async function sjekkVarsel(){if(!V||!('serviceWorker'in navigator))return;try{const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(V&&(!s||s.endpoint!==V.e||Notification.permission!=='granted'))await varselAv()}catch{}}
 
 /* QR-kode, versjon 5-L med maske 0: plass til 106 tegn, og lenken er kortere */
 function qr(t){const d=[...enc.encode(t)],N=37;if(d.length>106)return null;const bits=[0,1,0,0],pb=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)};pb(d.length,8);d.forEach(x=>pb(x,8));pb(0,4);
@@ -470,7 +510,7 @@ const lenke=()=>location.origin+location.pathname+'#del='+D.k,kodeI=t=>t.match(/
 function tegnDel(vis){const d=$('dd'),b=(t,c,f)=>{const x=el('button',c,t);x.type='button';x.onclick=()=>f(x);return x},p=(t,c)=>el('p',c,t),rad=(...x)=>{const r=el('div','row');r.append(...x);return r};
   const hvem=()=>{const s=el('div','seg');for(const z of 'si'){const x=b(NAME[z],'',()=>{me=z;valgt=true;ls.set('meg',z);draw();visStatus();s.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));go2.forEach(y=>y.disabled=false)});x.dataset.hvem=z;x.setAttribute('aria-pressed',valgt&&me===z);s.append(x)}const r=rad(el('span','','Denne telefonen er til'),s);r.classList.add('hvem');return r};
   let valgt=!!ls.get('meg');const go2=[],lukk=b('Lukk','q',()=>d.close()),ant=dump(),n=Object.keys(ant).length,min=n?`${n===1?'Kvitteringen':`De ${n} kvitteringene`} på denne telefonen blir også delt.`:'';
-  const kob=async(k,x)=>{x.disabled=true;x.textContent='Kobler til …';try{const q=await hent(N=await nokler(k)),t=new Set(q.map(y=>y.rid));if(t.has('slutt')||!t.has('start'))throw 'borte';await apne(N,'start',q.find(y=>y.rid==='start').c);D=lagD(k);venter=null;feil=sist=0;saveD();d.close();toast('Koblet til. Henter kvitteringene …');await synk();if(!feil)toast('Dere deler nå samme oversikt')}catch(e){N=null;tegnDel();feilm.textContent=e==='borte'?'Lenken gjelder ikke lenger. Be om en ny.':'Fikk ikke kontakt. Sjekk nettet og prøv igjen.';d.querySelector('[role=alert]')?.replaceWith(feilm)}};
+  const kob=async(k,x)=>{x.disabled=true;x.textContent='Kobler til …';try{const q=await hent(N=await nokler(k)),t=new Set(q.map(y=>y.rid));if(t.has('slutt')||!t.has('start'))throw 'borte';await apne(N,'start',q.find(y=>y.rid==='start').c);if(D&&D.k!==k)await varselAv();D=lagD(k);venter=null;feil=sist=0;saveD();d.close();toast('Koblet til. Henter kvitteringene …');await synk();if(!feil)toast('Dere deler nå samme oversikt')}catch(e){N=null;tegnDel();feilm.textContent=e==='borte'?'Lenken gjelder ikke lenger. Be om en ny.':'Fikk ikke kontakt. Sjekk nettet og prøv igjen.';d.querySelector('[role=alert]')?.replaceWith(feilm)}};
   const feilm=p('','feil');feilm.setAttribute('role','alert');
   if(venter){const x=b('Koble til','',()=>kob(venter,x));go2.push(x);d.replaceChildren(el('h2','','Koble til felles oversikt'),p('Dere ser og endrer de samme kvitteringene på begge telefonene.'+(min?' '+min:'')+(D?' Du er allerede koblet til en annen oversikt, og den byttes ut.':'')),hvem(),feilm,rad(x,b('Avbryt','q',()=>{venter=null;d.close()})))}
   else if(!D){const lag=b('Lag felles oversikt','',async x=>{x.disabled=true;x.textContent='Lager …';try{const k=kode64(crypto.getRandomValues(new Uint8Array(32)));await send(await nokler(k),'start',{start:1},'');D=lagD(k);feil=sist=0;saveD();tegnDel(true);await synk()}catch{N=null;tegnDel();$('dd').querySelector('[role=alert]').textContent='Fikk ikke kontakt. Sjekk nettet og prøv igjen.'}}),i=el('input');go2.push(lag);i.id='dkode';i.autocomplete='off';i.autocapitalize='off';i.spellcheck=false;i.placeholder='Lim inn lenken her';const l=el('label','','Har du fått en lenke?');l.htmlFor='dkode';
@@ -479,8 +519,13 @@ function tegnDel(vis){const d=$('dd'),b=(t,c,f)=>{const x=el('button',c,t);x.typ
   else{const q=el('div','qr');if(vis){const s=qr(lenke());if(s)q.append(s)}
     const del=b('Send lenke','',async()=>{const u=lenke();if(navigator.share)try{await navigator.share({title:'Kvitteringsdeling',url:u});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);del.textContent='Lenken er kopiert'}catch{del.textContent='Kunne ikke kopiere'}});
     const slutt=async(x,ny)=>{if(!confirm(ny?'Lage ny kode? Den gamle slutter å virke, og den andre telefonen må koble til på nytt.':'Avslutte delingen for begge? Kvitteringene blir liggende på hver telefon, og kopien på nett slettes.'))return;x.disabled=true;await synk();if(!D)return d.close();try{if(feil)throw 0;const n=await nokler(D.k),alle=await hent(n);await send(n,'slutt',{slutt:1});const s=alle.map(y=>y.rid).filter(y=>y!=='slutt');for(let j=0;j<s.length;j+=300)await kall(':commit',{writes:s.slice(j,j+300).map(y=>({delete:navn(n,y)}))})}catch{x.disabled=false;return void(x.textContent='Fikk ikke kontakt, prøv igjen')}
-      D=N=null;saveD();if(ny){const k=kode64(crypto.getRandomValues(new Uint8Array(32)));try{await send(await nokler(k),'start',{start:1},'');D=lagD(k);feil=sist=0;saveD();tegnDel(true);await synk();return}catch{}}visStatus();d.close();toast(ny?'Den gamle koden er stengt. Trykk «Del» for å lage en ny.':'Delingen er avsluttet')};
-    const st=p('');st.dataset.stat='';d.replaceChildren(el('h2','',`Delt med ${NAME[other[me]]}`),st,...(vis?[q,p(`Skann koden med kameraet på telefonen til ${NAME[other[me]]}. Bruker dere appen fra hjemskjermen på iPhone, send lenken og lim den inn i appen der.`)]:[]),p('Alle som har koden, kan se og endre alt. Vis den bare til hverandre.'),hvem(),rad(...(vis?[]:[b('Vis kode','',()=>tegnDel(true))]),del),rad(b('Lag ny kode','t',x=>slutt(x,true)),b('Avslutt deling','t',x=>slutt(x,false)),lukk))}
+      D=N=null;saveD();await varselAv();if(ny){const k=kode64(crypto.getRandomValues(new Uint8Array(32)));try{await send(await nokler(k),'start',{start:1},'');D=lagD(k);feil=sist=0;saveD();tegnDel(true);await synk();return}catch{}}visStatus();d.close();toast(ny?'Den gamle koden er stengt. Trykk «Del» for å lage en ny.':'Delingen er avsluttet')};
+    const st=p('');st.dataset.stat='';
+    const vr=()=>{if(!RELE)return[];const kan='PushManager'in window&&'Notification'in window&&'serviceWorker'in navigator,w=el('div','varsel'),m=p('');m.setAttribute('role','status');
+      const tegn=f=>{const nei=kan&&Notification.permission==='denied';if(kan&&!V&&!nei)vnokkel??=lagNokkel();const k=b(V?'Slå av':'Slå på',V?'q':'',async x=>{x.disabled=true;const på=!V;x.textContent=på?'Slår på …':'Slår av …';let e='';try{await(på?varselPa():varselAv())}catch(q){e=q==='nei'?'Varsler ble ikke tillatt.':q==='nett'?'Fikk ikke kontakt med varseltjenesten. Prøv igjen.':'Det gikk ikke å slå på varsler her.'}tegn(e)});
+        m.textContent=f||(!kan?'Varsler virker når appen ligger på hjemskjermen. Åpne den derfra og slå dem på her.':nei?'Varsler er blokkert for appen. Du kan tillate dem i innstillingene på telefonen.':`Få beskjed når ${NAME[other[me]]} legger til en kvittering eller gjør opp.`);
+        const r=rad(el('span','','Varsler'),...(kan&&!nei?[k]:[]));r.classList.add('hvem');w.replaceChildren(r,m)};tegn();return[w]};
+    d.replaceChildren(el('h2','',`Delt med ${NAME[other[me]]}`),st,...(vis?[q,p(`Skann koden med kameraet på telefonen til ${NAME[other[me]]}. Bruker dere appen fra hjemskjermen på iPhone, send lenken og lim den inn i appen der.`)]:[]),p('Alle som har koden, kan se og endre alt. Vis den bare til hverandre.'),hvem(),...vr(),rad(...(vis?[]:[b('Vis kode','',()=>tegnDel(true))]),del),rad(b('Lag ny kode','t',x=>slutt(x,true)),b('Avslutt deling','t',x=>slutt(x,false)),lukk))}
   if(!valgt)go2.forEach(x=>x.disabled=true);visStatus();if(!d.open)d.showModal()}
 $('dstat').onclick=()=>tegnDel();$('dd').onclose=()=>{venter=null;$('dd').replaceChildren()};
 
@@ -494,10 +539,10 @@ $('bwid').onclick=async()=>{const u=location.origin+location.pathname,t=`Lag en 
 Knappene skal være vanlige lenker. Widgeten skal ikke hente data, ikke vise beløp og ikke be om koder eller nøkler. Mørk stil: bakgrunn #0f1115, hvit tekst, blå #2860c4 og rosa #b53571.`;try{await navigator.clipboard.writeText(t);toast('Oppskriften er kopiert. Lim den inn i Claude.')}catch{toast('Kunne ikke kopiere oppskriften')}};
 
 /* oppstart */
-if(ls.get('meg')==='i')me='i';loadD();load();draw();fromHash();visStatus();synk();
+if(ls.get('meg')==='i')me='i';loadD();load();draw();fromHash();visStatus();sjekkVarsel();synk();
 addEventListener('storage',e=>{if(e.key===KEY){load();draw()}if(e.key===DKEY&&!synker){loadD();visStatus()}});
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.onmessage=e=>{if(typeof e.data?.apne!=='string')return;if($('dd').open)$('dd').close();if(e.data.apne!==(cur||''))go(e.data.apne||null);planlegg(0)}}
 if(/[?&]delt/.test(location.search))(async()=>{try{const c=await caches.open('delt'),x=await c.match('delt');history.replaceState(null,'','./');if(x){await c.delete('delt');const b=await x.blob();files([new File([b],decodeURIComponent(x.headers.get('x-navn')||'delt.pdf'),{type:b.type})])}}catch{}})();
 }
 </script></body></html>
