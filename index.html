@@ -42,7 +42,8 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #lists li button>:nth-child(even){text-align:right;justify-self:end}
 #lists small{font-size:14px;font-weight:400;color:var(--dim)}#lists .todo{background:var(--badb);color:var(--bad);font-weight:600;border-radius:99px;padding:1px 10px}
 #empty p{color:var(--dim);margin:0 4px 14px}summary{min-height:44px;padding:20px 4px 10px;color:var(--dim);cursor:pointer}
-#bk{margin:36px 0 0;font-size:15px;color:var(--dim)}#bk span{display:block;padding:0 10px}
+#tips{margin-top:28px}#tips details+details{border-top:1px solid var(--line)}#tips summary{padding:12px 4px}.tip{padding:0 4px 18px;font-size:15px;color:var(--dim)}.tip h3{font-size:15px;margin:14px 0 4px;color:var(--ink)}.tip ol{margin:4px 0;padding-left:22px}#lists .tip li{margin:4px 0;border:0}.tip p{margin:8px 0}#home .tip .q{margin:8px 0}
+#drop .vis{color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}#bk{margin:20px 0 0;font-size:15px;color:var(--dim)}#bk span{display:block;padding:0 10px}
 </style>
 <main id="home">
 <header><div class="w"><div class="top"><h1>Kvitteringsdeling</h1><button id="dstat" class="q">Del</button></div><div id="debt">Henter kvitteringer …</div><div id="sum" class="big num"></div><p id="dnote"></p>
@@ -54,7 +55,15 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 <div id="tbox" hidden><p style="margin-bottom:6px"><label for="txt">Tekst fra kvitteringen</label></p><textarea id="txt" rows="6"></textarea><button id="bread" style="margin-top:10px">Les teksten</button></div>
 <div id="stat" role="status"></div></div></section>
 <section id="lists"><h2 id="oh">Ikke gjort opp</h2><ul id="open"></ul><div id="empty" hidden><p>Eksporter kvitteringen fra Trumf eller Coop som PDF, og velg den med knappen over. Har du bare papir, trykk «Bilde» og ta et skarpt bilde rett ovenfra. Eller se hvordan delingen virker først.</p><button id="bdemo" class="q">Prøv med en eksempelkvittering</button></div>
-<details id="old" hidden><summary>Oppgjorte kvitteringer</summary><ul id="done"></ul></details><p id="bk"><button id="bexp" class="t">Lagre sikkerhetskopi</button> <button id="bimp" class="t">Hent sikkerhetskopi</button><span id="bkd"></span></p></section></div>
+<details id="old" hidden><summary>Oppgjorte kvitteringer</summary><ul id="done"></ul></details>
+<div id="tips"><details id="tsnar"><summary>Legg appen på hjemskjermen</summary><div class="tip">
+<div data-os="ios"><h3>iPhone</h3><ol><li>Åpne siden i Safari.</li><li>Trykk på Del-knappen, firkanten med pil opp. Ser du den ikke, trykk først på de tre prikkene.</li><li>Velg «Legg til på Hjem-skjerm», og trykk «Legg til».</li></ol>
+<p>Gjør det gjerne før du legger inn kvitteringer. Safari kan slette det som er lagret etter sju dager uten bruk.</p>
+<p>Appen på hjemskjermen starter tom. Er oversikten delt, send deg selv delelenken og lim den inn i appen. Hvis ikke, lagre en sikkerhetskopi her og hent den i appen.</p></div>
+<div data-os="android"><h3>Android</h3><ol><li>Åpne siden i Chrome.</li><li>Trykk på de tre prikkene øverst.</li><li>Velg «Legg til på startskjermen» eller «Installer app».</li></ol><p>Da kan du også dele en PDF eller et bilde rett til appen.</p></div></div></details>
+<details id="twid"><summary>Lag en widget med Claude</summary><div class="tip"><p>Widgeten får to knapper: ta bilde av en kvittering, og legge inn en ny. Den viser ikke beløp, fordi kvitteringene er kryptert og nøkkelen ikke skal deles med andre.</p>
+<ol><li>Kopier oppskriften under.</li><li>Lim den inn i en ny samtale i Claude-appen på iPhone. Du trenger nyeste versjon og iOS 26.4 eller nyere.</li><li>Følg det Claude sier for å legge widgeten på hjemskjermen.</li></ol>
+<button id="bwid" class="q">Kopier oppskriften</button><p>Knappene åpner Safari, ikke appen på hjemskjermen. Koble derfor også Safari til den delte oversikten med delelenken.</p></div></details></div><p id="bk"><button id="bexp" class="t">Lagre sikkerhetskopi</button> <button id="bimp" class="t">Hent sikkerhetskopi</button><span id="bkd"></span></p></section></div>
 </main>
 <style>
 #rec{padding-bottom:calc(var(--dock,220px) + 28px)}
@@ -183,7 +192,7 @@ const amount=(e,v)=>e.replaceChildren(kr(v),el('small','',' kr'));
 // setning der navnene får fargen til personen
 const names=(e,t)=>e.replaceChildren(...t.split(/(Sindre|Ida)/).filter(Boolean).map(w=>{const z=w==='Sindre'?'s':w==='Ida'?'i':'';if(!z)return w;const n=el('span','who',w);n.style.setProperty('--w',`var(--${z})`);return n}));
 function go(id,push=true){cur=id;undo=[];act=seen=null;if(push)try{location.hash=id?'r-'+id:'start'}catch{}scrollTo(0,0);draw()}
-const fromHash=()=>{const dk=kodeI(location.hash);if(dk){history.replaceState(null,'',location.pathname+'#start');cur=null;draw();if(D?.k===dk)toast('Denne telefonen er allerede koblet til');else{venter=dk;tegnDel()}return}const m=location.hash.match(/^#r-(\w+)$/),id=m?m[1]:null;if(id!==cur)go(id,false)};addEventListener('hashchange',fromHash);
+const fromHash=()=>{const dk=kodeI(location.hash);if(dk){history.replaceState(null,'',location.pathname+'#start');cur=null;draw();if(D?.k===dk)toast('Denne telefonen er allerede koblet til');else{venter=dk;tegnDel()}return}const ny=location.hash.match(/^#(ny|bilde)$/);if(ny){history.replaceState(null,'',location.pathname+'#start');go(null,false);const b=$(ny[1]==='ny'?'bfile':'bcam');b.classList.add('vis');b.onblur=()=>b.classList.remove('vis');$('drop').scrollIntoView({block:'center'});b.focus({preventScroll:true});return}const m=location.hash.match(/^#r-(\w+)$/),id=m?m[1]:null;if(id!==cur)go(id,false)};addEventListener('hashchange',fromHash);
 
 function assign(ids,z){
   const r=R.get(cur),its=items(r),x=turn(its),was={},now={};for(const i of ids){const y=r.items[i];if(!y)continue;was[i]={o:y.o,a:!!y.a};now[i]={o:z,a:false};if(y.o!==z)fresh.add(i)}
@@ -385,6 +394,15 @@ function tegnDel(vis){const d=$('dd'),b=(t,c,f)=>{const x=el('button',c,t);x.typ
     const st=p('');st.dataset.stat='';d.replaceChildren(el('h2','',`Delt med ${NAME[other[me]]}`),st,...(vis?[q,p(`Skann koden med kameraet på telefonen til ${NAME[other[me]]}. Bruker dere appen fra hjemskjermen på iPhone, send lenken og lim den inn i appen der.`)]:[]),p('Alle som har koden, kan se og endre alt. Vis den bare til hverandre.'),hvem(),rad(...(vis?[]:[b('Vis kode','',()=>tegnDel(true))]),del),rad(b('Lag ny kode','t',x=>slutt(x,true)),b('Avslutt deling','t',x=>slutt(x,false)),lukk))}
   if(!valgt)go2.forEach(x=>x.disabled=true);visStatus();if(!d.open)d.showModal()}
 $('dstat').onclick=()=>tegnDel();$('dd').onclose=()=>{venter=null;$('dd').replaceChildren()};
+
+/* snarvei og widget: vis det som passer telefonen */
+{const ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,and=/Android/.test(ua);
+if(ios)document.querySelector('[data-os=android]').hidden=true;if(and){document.querySelector('[data-os=ios]').hidden=true;$('twid').hidden=true}
+if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)$('tsnar').hidden=true}
+$('bwid').onclick=async()=>{const u=location.origin+location.pathname,t=`Lag en widget til iPhone for nettsiden Kvitteringsdeling, der to personer deler dagligvarekvitteringer. Den skal ha to store knapper:
+1. «Ta bilde», som åpner ${u}#bilde
+2. «Ny kvittering», som åpner ${u}#ny
+Knappene skal være vanlige lenker. Widgeten skal ikke hente data, ikke vise beløp og ikke be om koder eller nøkler. Mørk stil: bakgrunn #0f1115, hvit tekst, blå #2860c4 og rosa #b53571.`;try{await navigator.clipboard.writeText(t);toast('Oppskriften er kopiert. Lim den inn i Claude.')}catch{toast('Kunne ikke kopiere oppskriften')}};
 
 /* oppstart */
 if(ls.get('meg')==='i')me='i';loadD();load();draw();fromHash();visStatus();synk();
