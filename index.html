@@ -93,7 +93,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #its li.new::before{animation:strek .32s var(--out)}@keyframes strek{from{transform:scaleX(0)}}
 #its li.on .p{font-weight:700}#its li.on::after{content:"";position:absolute;inset:3px 8px;border:2px solid var(--ink);border-radius:9px;pointer-events:none}
 #foot{padding-top:12px}#foot dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}#foot dt,#foot dd{margin:0}#foot dd{text-align:right}#foot .tot{font-weight:700;font-size:18px;padding-top:6px}
-#iadd{margin:10px 0 0 -10px}#rdel{display:block;margin:20px auto 0;color:var(--bad)}
+#iadd{margin:10px 0 0 -10px}#opp{margin-top:20px;font-size:15px;color:var(--dim)}#opp p{margin:0 0 10px}#opp .q{background:var(--paper)}#rdel{display:block;margin:20px auto 0;color:var(--bad)}
 #warn{padding:12px 14px;background:var(--badb);color:var(--bad);border-radius:12px;margin-top:12px;font-size:15px}#warn button{color:inherit;font-weight:600;padding-left:0;display:block;margin-bottom:-8px}
 /* det du gjør nå, der tommelen er */
 #dock{position:fixed;inset:auto 0 0;background:var(--paper);border-radius:16px 16px 0 0;box-shadow:0 -6px 28px #10183020;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
@@ -114,7 +114,7 @@ dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);widt
 <p id="tip"></p>
 <ul id="its"></ul>
 <div class="pad" id="foot"><dl class="num"><dt>Sindre</dt><dd data-sum="s"></dd><dt>Felles</dt><dd data-sum="f"></dd><dt>Ida</dt><dd data-sum="i"></dd><dt class="tot">Sum</dt><dd class="tot" data-sum="all"></dd></dl>
-<div id="warn" hidden><span></span> <button class="t" id="wfix">Legg differansen i felles</button></div><button id="iadd" class="t">Legg til vare</button></div></div><button id="rdel" class="t">Slett kvitteringen</button></div>
+<div id="warn" hidden><span></span> <button class="t" id="wfix">Legg differansen i felles</button></div><button id="iadd" class="t">Legg til vare</button></div></div><div id="opp" hidden><p>Denne er gjort opp og teller ikke med i det dere skylder.</p><div class="row"><button id="oen" class="q">Flytt tilbake</button><button id="oalle" class="q"></button></div></div><button id="rdel" class="t">Slett kvitteringen</button></div>
 <div id="dock"><div class="w">
 <div id="sort"><div id="ask"><span>Hvem er denne til?</span><button id="nedit" class="t">Endre</button><button id="ndel" class="t">Fjern</button></div><div id="now"><div aria-live="polite"><div id="nn"></div></div><span id="np" class="num"></span></div>
 <div id="to"><button data-z="s">Sindre</button><button data-z="f">Felles</button><button data-z="i">Ida</button></div></div>
@@ -186,7 +186,7 @@ function drawRec(){
   $('tip').hidden=!its.length||un.length>0&&!!ls.get('sveipt');$('tip').textContent=un.length?'Velg Sindre, Felles eller Ida nederst. Du kan også sveipe en vare mot venstre for Sindre eller høyre for Ida.':'Trykk på en vare for å endre eller fjerne den.';
   document.querySelectorAll('[data-sum]').forEach(d=>d.textContent=kr(t[d.dataset.sum]));
   const diff=r.total!=null?r.total-t.all:0;$('warn').hidden=!diff||!its.length;$('warn').firstElementChild.textContent=`Varene summerer til ${kr(t.all)}, men kvitteringen sier ${kr(r.total||0)}. Sjekk om noe er lest feil eller mangler.`;$('wfix').dataset.d=diff;
-  $('dock').hidden=!its.length;$('sort').hidden=!x;$('rok').hidden=!un.length&&its.length>0;$('res').hidden=!!x;
+  $('dock').hidden=!its.length;$('sort').hidden=!x;{const n=samme(r).length;$('opp').hidden=!r.settled;$('oalle').hidden=n<2;$('oalle').textContent=`Flytt tilbake hele oppgjøret (${n})`}$('rok').hidden=!un.length&&its.length>0;$('res').hidden=!!x;
   if(x){$('nn').textContent=x.n;$('np').textContent=kr(x.p);for(const b of $('to').children){const z=b.dataset.z;b.setAttribute('aria-pressed',x.o===z)}}
   else if(its.length){const o=owed(r);names($('res').querySelector('h2'),`${NAME[de]} skylder ${NAME[r.payer]}`);amount($('ra'),o);$('res').querySelector('p').textContent=`Egne varer ${kr(t[de])} + halvparten av felles ${kr(t.f/2)}`}
   $('undo').disabled=!undo.length;$('rest').textContent=un.length?`Resten er felles (${un.length})`:'Ferdig';$('rest').className=un.length?'t':'';
@@ -322,6 +322,9 @@ const ut=()=>{const r=R.get(cur),n=tot(r).n;go(null);if(!r.demo)toast(n?`Lagret.
 for(const p of 'si')$('p'+p).onclick=()=>{patch(cur,{payer:p})};
 $('rest').onclick=()=>{const u=items(R.get(cur)).filter(x=>x.o==='u').map(x=>x.id);u.length?(act=null,assign(u,'f')):ut()};$('undo').onclick=angre;
 $('wfix').onclick=e=>patch(cur,{items:{[uid()]:{n:'Differanse',p:+e.target.dataset.d,q:1,o:'f',k:Date.now()}}});
+const samme=r=>r?.settled?[...R].filter(([,x])=>x.settled===r.settled).map(x=>x[0]):[];
+const tilbake=ids=>{const t=R.get(cur).settled;for(const i of ids)patch(i,{settled:null});toast(`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} flyttet tilbake`,()=>ids.forEach(i=>patch(i,{settled:t})))};
+$('oen').onclick=()=>tilbake([cur]);$('oalle').onclick=()=>tilbake(samme(R.get(cur)));
 $('bset').onclick=()=>{const ids=[...R].filter(([,r])=>!r.demo&&!r.settled&&!tot(r).n).map(x=>x[0]),t=Date.now();for(const i of ids)patch(i,{settled:t});toast(`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} gjort opp`,()=>ids.forEach(i=>patch(i,{settled:null})))};
 $('vipps').onclick=()=>{const {b}=balance(),t=numv(Math.abs(b)),cr=b>0?'s':'i',de=other[cr],h=me===de?`Send til ${NAME[cr]} i Vipps.`:`Velg «Be om» og ${NAME[de]} i Vipps.`;toast(`${t} kr. ${h}`);navigator.clipboard?.writeText(t).then(()=>toast(`${t} er kopiert. ${h}`),()=>{})};
 $('bcopy').onclick=async()=>{const {b}=balance(),rs=[...R.values()].filter(r=>!r.demo&&!r.settled&&!tot(r).n).sort((a,b)=>a.date.localeCompare(b.date));
