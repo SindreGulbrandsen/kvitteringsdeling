@@ -206,7 +206,7 @@ function drawRec(){
   const had=document.activeElement?.closest?.('#its li')?.dataset.i;
   $('its').hidden=!its.length;$('its').replaceChildren(...its.map(y=>rowEl(y,y.id===x?.id)));fresh.clear();
   if(had)document.querySelector(`#its [data-i="${had}"] .p`)?.focus({preventScroll:true});
-  $('tip').hidden=!its.length||un.length>0&&!!ls.get('sveipt');$('tip').textContent=un.length?'Velg Sindre, Felles eller Ida nederst. Du kan også sveipe en vare mot venstre for Sindre eller høyre for Ida.':'Trykk på en vare for å endre eller fjerne den.';
+  $('tip').hidden=!its.length||un.length>0&&!!ls.get('sveipt')&&!!ls.get('dobbel');$('tip').textContent=un.length?'Bruk knappene nederst, eller sveip en vare mot venstre for Sindre og høyre for Ida. Dobbelttrykk for felles.':'Trykk på en vare for å endre eller fjerne den.';
   document.querySelectorAll('[data-sum]').forEach(d=>d.textContent=kr(t[d.dataset.sum]));
   const diff=r.total!=null?r.total-t.all:0;$('warn').hidden=!diff||!its.length;$('warn').firstElementChild.textContent=`Varene summerer til ${kr(t.all)}, men kvitteringen sier ${kr(r.total||0)}. Sjekk om noe er lest feil eller mangler.`;$('wfix').dataset.d=diff;
   $('dock').hidden=!its.length;$('sort').hidden=!x;{const n=samme(r).length;$('opp').hidden=!r.settled;$('oalle').hidden=n<2;$('oalle').textContent=`Flytt tilbake hele oppgjøret (${n})`}$('rok').hidden=!un.length&&its.length>0;$('res').hidden=!!x;
@@ -238,7 +238,15 @@ addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.pid)return;const
 const up=e=>{if(!down||e.pointerId!==down.pid)return;const d=down,dx=e.clientX-d.x,hit=dragging&&e.type==='pointerup'&&Math.abs(dx)>=LANG;down=null;if(!dragging)return;dragging=null;mute=true;setTimeout(()=>mute=false,50);
   if(hit){ls.set('sveipt','1');const z=dx<0?'s':'i';if(R.get(cur).items[d.id].o!==z){assign([d.id],z);document.querySelector(`#its [data-i="${d.id}"]`)?.classList.remove('new');return}}draw()};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
-$('its').addEventListener('click',e=>{const l=e.target.closest('li');if(mute||!l)return;act=act===l.dataset.i?null:l.dataset.i;draw()});
+$('its').addEventListener('click',e=>{const l=e.target.closest('li');if(mute||!l)return;const id=l.dataset.i;act=act===id?null:id;
+  // listen ligger stille til et eventuelt trykk nummer to er over
+  if(e.detail){seen=act||seen;forst={id,r:cur,t:e.timeStamp,x:e.clientX,y:e.clientY};setTimeout(()=>{if(cur&&act===id&&!dragging)document.querySelector('#its .on')?.scrollIntoView({block:'nearest'})},DOBBEL+50)}
+  draw()});
+/* dobbelttrykk setter varen som felles, også hvis feltet nederst har vokst inn under fingeren */
+let forst=null;const DOBBEL=350;
+document.addEventListener('click',e=>{const f=forst;if(!f||!e.detail||mute)return;forst=null;const l=e.target.closest?.('#its li');
+  if(cur!==f.r||e.timeStamp-f.t>DOBBEL||(l?l.dataset.i!==f.id:Math.hypot(e.clientX-f.x,e.clientY-f.y)>24))return;
+  e.preventDefault();e.stopPropagation();ls.set('dobbel','1');const x=R.get(cur)?.items[f.id];if(!x||x.o==='x')return;if(x.o==='f'){act=null;draw()}else assign([f.id],'f')},true);
 const give=z=>{const x=turn(items(R.get(cur)));if(x)assign([x.id],z)};
 $('to').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)give(b.dataset.z)});
 $('ndel').onclick=()=>{const c=cur,x=turn(items(R.get(c)));assign([x.id],'x');toast(`${x.n} er fjernet`,()=>patch(c,{items:{[x.id]:{o:x.o,a:!!x.a}}}))};
