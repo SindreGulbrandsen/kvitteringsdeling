@@ -39,8 +39,11 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #stat{font-size:15px;font-weight:550}#stat:not(:empty){margin:8px 0}#tbox{padding-bottom:8px}
 #lists{padding:32px 0 calc(32px + env(safe-area-inset-bottom,0px))}#lists h2{font-size:18px;margin:0 0 10px}#lists ul{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:16px;overflow:hidden}
 #lists .hs{margin:10px 0 0;font-size:14px;color:var(--dim)}
-#open li,#done li{position:relative;overflow:hidden;background:var(--soft)}#lists #open button,#lists #done button{position:relative;background:var(--paper);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform:translateX(var(--dx,0px));transition:transform .2s var(--out)}#lists li.drar button{transition:none!important}
-#lists .bak{position:absolute;inset:0;display:none;align-items:center;padding:0 18px;font-size:15px;font-weight:600;color:var(--dim)}#lists .drar .bak{display:flex}#lists .drar.v .bak{justify-content:flex-end}#lists .drar.klar{background:var(--ink)}#lists .drar.klar .bak{color:var(--bg)}
+#open li,#done li{position:relative;overflow:hidden;background:var(--soft)}#lists #open button,#lists #done button{position:relative;background:var(--paper);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform:translateX(var(--dx,0px));transition:transform .32s var(--out),background .15s}#lists #open button:active,#lists #done button:active{background:var(--soft)}#lists li.drar button,#lists li.drar button:active{transition:none;background:var(--paper)}#lists li.ut button{transition:transform .22s cubic-bezier(.4,0,.7,.4);background:var(--paper)}
+#open li,#done li{transition:background .18s}
+#lists .bak{position:absolute;inset:0;display:flex;visibility:hidden;align-items:center;gap:8px;padding:0 18px;font-size:15px;font-weight:600;color:var(--dim);transition:color .18s}#lists .bak .ic{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
+#lists .aktiv .bak{visibility:visible}#lists .v .bak{flex-direction:row-reverse}#lists .bak>*{opacity:var(--k,0)}#lists .bak .ic{transform:scale(.8)}
+#lists .klar{background:var(--ink)}#lists .klar .bak{color:var(--bg)}#lists .klar .bak .ic{transform:scale(1.15)}
 #lists li+li{border-top:1px solid var(--line)}
 #lists li button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;text-align:left;background:none;color:var(--ink);border-radius:0;padding:14px 16px}#lists li button:active{transform:none;background:var(--soft)}#lists li button:focus-visible{outline-offset:-3px}
 #lists li button>:nth-child(even){text-align:right;justify-self:end}
@@ -75,10 +78,10 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 <button id="bwid" class="q">Kopier oppskriften</button><p>Knappene åpner Safari, ikke appen på hjemskjermen. Koble derfor også Safari til den delte oversikten med delelenken.</p></div></details></div><p id="bk"><button id="bexp" class="t">Lagre sikkerhetskopi</button> <button id="bimp" class="t">Hent sikkerhetskopi</button><span id="bkd"></span></p></section></div>
 </main>
 <style>
-#rec{padding-bottom:calc(var(--dock,220px) + 28px)}
+#rec{padding-bottom:calc(var(--dock,220px) + 48px)}
 #bar{display:flex;align-items:center;position:sticky;top:0;z-index:4;background:var(--bg);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}#bar #back{display:flex;align-items:center;gap:4px;margin:0 auto 0 -10px;color:var(--ink)}#rok{padding:8px 18px}
-/* papiret, med revet kant nederst */
-#paper{--z:12px;background:var(--paper);border-radius:12px 12px 0 0;padding:20px 0 calc(var(--z) + 14px);-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--z)) no-repeat,conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) bottom/calc(var(--z)*2) var(--z) repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--z)) no-repeat,conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) bottom/calc(var(--z)*2) var(--z) repeat-x}
+/* papiret. Den revne kanten er på feltet nederst. */
+#paper{background:var(--paper);border-radius:12px;padding:20px 0 14px}
 .pad{padding:0 18px}#rs{font-size:24px;overflow-wrap:anywhere}#rh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#rh .t{margin:-9px -10px -9px 0;flex:none}#rd{color:var(--dim);margin:3px 0 12px;font-size:15px}
 #pay{justify-content:space-between;padding-bottom:14px;font-size:15px;color:var(--dim)}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}.seg button{background:none;color:var(--dim);min-height:44px;border-radius:9px;padding:6px 18px}
@@ -87,27 +90,32 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #its{list-style:none;margin:0;padding:6px 0;border-block:1px dashed var(--line)}
 #its li{position:relative;scroll-margin:calc(70px + env(safe-area-inset-top,0px)) 0 calc(var(--dock,220px) + 110px)}
 #its .p{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 68px;gap:10px;align-items:center;min-height:50px;padding:11px 18px;background:none;color:var(--ink);border-radius:0;text-align:left;font-weight:500;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#its .p:active{transform:none}#its .p:focus-visible{outline-offset:-3px}
+#its .p:active{transform:translateX(var(--dx,0px))}#its .p:focus-visible{outline-offset:-3px}
 #its b{font-weight:inherit;overflow-wrap:anywhere;line-height:1.25}#its small{font-size:13px;font-weight:400;opacity:.85;display:block}#its .p>.num{text-align:right}
 #its .own{font-size:13px;font-weight:600}
 /* tusjstreken */
-#its li::before{content:"";position:absolute;inset:3px 8px;border-radius:5px 9px 6px 10px;background:var(--m,transparent);transform:scaleX(var(--k,1));transform-origin:var(--from,left)}
+#its li::before{content:"";position:absolute;inset:3px 8px;border-radius:5px 9px 6px 10px;background:var(--m,transparent);transform-origin:var(--from,left)}
 #its [data-o=s]{--m:var(--s);--from:right}#its [data-o=f]{--m:var(--f)}#its [data-o=i]{--m:var(--i)}
 #its li:not([data-o=u]) .p{color:var(--on)}
-#its li.new::before{animation:strek .32s var(--out)}@keyframes strek{from{transform:scaleX(0)}}
+#its li.new::before{animation:strek .32s var(--out)}@keyframes strek{from{transform:scaleX(var(--k0,0))}}
+#its li{isolation:isolate}#its li>i{position:absolute;inset:3px 8px;border-radius:5px 9px 6px 10px}#its li>.gml{z-index:-1}
+#its li>.ny{background:var(--i);transform:scaleX(var(--k,0));transform-origin:left}#its li>.ny.v{background:var(--s);transform-origin:right}#its li.myk>.ny{transition:transform .24s var(--out)}
+#its .p{transform:translateX(var(--dx,0px))}#its li.myk .p{transition:transform .24s var(--out)}#its .own{transition:opacity .15s}
 #its li.on .p{font-weight:700}#its li.on::after{content:"";position:absolute;inset:3px 8px;border:2px solid var(--ink);border-radius:9px;pointer-events:none}
 #foot{padding-top:12px}#foot dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}#foot dt,#foot dd{margin:0}#foot dd{text-align:right}#foot .tot{font-weight:700;font-size:18px;padding-top:6px}
 #iadd{margin:10px 0 0 -10px}#opp{margin-top:20px;font-size:15px;color:var(--dim)}#opp p{margin:0 0 10px}#opp .q{background:var(--paper)}#rdel{display:block;margin:20px auto 0;color:var(--bad)}
 #warn{padding:12px 14px;background:var(--badb);color:var(--bad);border-radius:12px;margin-top:12px;font-size:15px}#warn button{color:inherit;font-weight:600;padding-left:0;display:block;margin-bottom:-8px}
 /* det du gjør nå, der tommelen er */
-#dock{position:fixed;inset:auto 0 0;background:var(--paper);border-radius:16px 16px 0 0;box-shadow:0 -6px 28px #10183020;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+#dock{position:fixed;inset:auto 0 0;background:var(--paper);padding:4px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+/* revet av kvitteringen over: listen toner ut bak den taggete kanten */
+#dock::before{content:"";position:absolute;inset:auto 0 calc(100% - 1px);height:34px;pointer-events:none;background:linear-gradient(var(--paper) 0 0) bottom/100% 2px no-repeat,conic-gradient(from 135deg at top,var(--paper) 90deg,#0000 0) 50% calc(100% - 1px)/24px 12px repeat-x,linear-gradient(#0000,var(--bg) 60%)}
 #ask{display:flex;align-items:center;color:var(--dim);font-size:15px;margin-right:-10px}#ask span{margin-right:auto}#now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin-bottom:12px}
 #nn{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#np{font-size:20px;font-weight:700}
 #to{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#to button{min-height:64px;padding:8px 4px;border-radius:16px;color:var(--on);font-size:18px;font-weight:700;line-height:1.25}
 #to [data-z=s]{background:var(--s)}#to [data-z=f]{background:var(--f)}#to [data-z=i]{background:var(--i)}#to [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--on)}
-#res{padding-top:8px}#res h2{font-size:18px;font-weight:550;letter-spacing:0;line-height:1.6}#ra{font-size:44px;letter-spacing:-.035em;margin:4px 0 0 -2px}#ra small{font-size:.5em;color:var(--dim)}#res p{margin:4px 0 0;color:var(--dim);font-size:15px}
-#more{display:flex;justify-content:space-between;align-items:center;margin-top:8px}#undo{display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px}#undo:disabled{visibility:hidden}#rest.t{margin-right:-10px;color:var(--ink);font-weight:600}#rest:not(.t){min-width:150px}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 18px;min-height:48px;border-radius:14px;z-index:30;display:flex;gap:14px;align-items:center;font-size:15px}#rec:not([hidden])~#toast{bottom:calc(var(--dock,220px) + 12px)}#toast button{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:4px}
+#res dl{margin:0;padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;color:var(--dim)}#res dt,#res dd{margin:0}#res dd{text-align:right}#rl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:10px 0 12px;border-top:1px dashed var(--line)}#res h2{font-size:17px;font-weight:550;letter-spacing:0;line-height:1.6}#ra{font-size:32px;letter-spacing:-.03em;margin-left:auto}#ra small{font-size:.55em;color:var(--dim)}
+#more{display:flex;justify-content:space-between;align-items:center;margin-top:8px}#res:not([hidden])+#more{margin-top:0}#undo{display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px}#undo:disabled{visibility:hidden}#rest.t{margin-right:-10px;color:var(--ink);font-weight:600}#rest:not(.t){min-width:150px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 18px;min-height:48px;border-radius:14px;z-index:30;display:flex;gap:14px;align-items:center;font-size:15px}#toast{animation:opp .28s var(--out)}@keyframes opp{from{opacity:0;transform:translateY(12px)}}#rec:not([hidden])~#toast{bottom:calc(var(--dock,220px) + 24px)}#toast button{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:4px}
 dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0008}dialog label{display:block;margin:14px 0 6px;font-size:15px;color:var(--dim)}dialog h2{font-size:22px}dialog .row{margin-top:20px}#dd p{margin:10px 0 0;color:var(--dim);font-size:15px}#dd p.feil:not(:empty){color:var(--bad)}#dd p.feil:empty{display:none}#dd>label{margin-top:24px}.hvem{justify-content:space-between;font-size:15px}.qr{background:#fff;border-radius:12px;padding:4px;margin:16px auto 0;width:min(260px,100%)}.qr svg{display:block;width:100%;shape-rendering:crispEdges}
 .seg [data-hvem=s][aria-pressed=true]{background:var(--s);color:var(--on)}.seg [data-hvem=i][aria-pressed=true]{background:var(--i);color:var(--on)}
 </style>
@@ -122,7 +130,7 @@ dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);widt
 <div id="dock"><div class="w">
 <div id="sort"><div id="ask"><span>Hvem er denne til?</span><button id="nedit" class="t">Endre</button><button id="ndel" class="t">Fjern</button></div><div id="now"><div aria-live="polite"><div id="nn"></div></div><span id="np" class="num"></span></div>
 <div id="to"><button data-z="s">Sindre</button><button data-z="f">Felles</button><button data-z="i">Ida</button></div></div>
-<div id="res" role="status" hidden><h2></h2><div id="ra" class="big num"></div><p></p></div>
+<div id="res" role="status" hidden><dl></dl><div id="rl"><h2></h2><div id="ra" class="big num"></div></div></div>
 <div id="more"><button id="undo" class="q"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Angre</button><button id="rest"></button></div></div></div>
 </main>
 <dialog id="dlg"><form method="dialog"><h2 id="dh"></h2><div id="df"></div><div class="row"><button id="dok" value="ok">Lagre</button><button value="no" class="q" formnovalidate>Avbryt</button><button id="dsplit" value="split" class="t">Del opp</button><button id="ddel" value="del" class="t">Fjern</button></div></form></dialog>
@@ -175,7 +183,7 @@ function drawHome(){
   const all=[...R].sort((x,y)=>String(y[1].date).localeCompare(String(x[1].date))||y[1].created-x[1].created),li=([id,r])=>{
     const t=tot(r),l=el('li'),bt=el('button'),o=owed(r);
     bt.append(el('span','',r.store||'Kvittering'),el('span','num',kr(t.all)),el('small','',`${dato(r.date)}, betalt av ${NAME[r.payer]}${kravAv(r)?', krav sendt':''}`),el('small',t.n?'todo':'num',t.n?`${t.n} igjen`:`${NAME[other[r.payer]]}: ${kr(o)}`));
-    bt.onclick=()=>go(id);l.dataset.r=id;const bak=el('span','bak',r.settled?'Hent tilbake':t.n?`${t.n} igjen`:'Gjør opp');bak.setAttribute('aria-hidden','true');l.append(bak,bt);return l};
+    bt.onclick=()=>go(id);l.dataset.r=id;const bak=el('span','bak');if(r.settled||!t.n)bak.innerHTML=`<svg class="ic" viewBox="0 0 24 24"><path d="${r.settled?'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3':'M5 13l4 4L19 7'}"/></svg>`;bak.append(el('span','',r.settled?'Hent tilbake':t.n?`${t.n} igjen`:'Gjør opp'));bak.setAttribute('aria-hidden','true');l.append(bak,bt);return l};
   const op=all.filter(x=>!x[1].settled),dn=all.filter(x=>x[1].settled);
   $('open').replaceChildren(...op.map(li));$('done').replaceChildren(...dn.map(li));$('old').hidden=!dn.length;$('oh').hidden=!op.length;$('empty').hidden=all.length>0;$('hs1').hidden=!!ls.get('sveipt-opp')||!op.some(([,r])=>!r.demo&&!tot(r).n);$('hs2').hidden=!!ls.get('sveipt-hent');const bk=+ls.get('backup');$('bkd').textContent=bk?'Sist lagret '+new Date(bk).toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):'';
 }
@@ -211,7 +219,7 @@ function drawRec(){
   const diff=r.total!=null?r.total-t.all:0;$('warn').hidden=!diff||!its.length;$('warn').firstElementChild.textContent=`Varene summerer til ${kr(t.all)}, men kvitteringen sier ${kr(r.total||0)}. Sjekk om noe er lest feil eller mangler.`;$('wfix').dataset.d=diff;
   $('dock').hidden=!its.length;$('sort').hidden=!x;{const n=samme(r).length;$('opp').hidden=!r.settled;$('oalle').hidden=n<2;$('oalle').textContent=`Flytt tilbake hele oppgjøret (${n})`}$('rok').hidden=!un.length&&its.length>0;$('res').hidden=!!x;
   if(x){$('nn').textContent=x.n;$('np').textContent=kr(x.p);for(const b of $('to').children){const z=b.dataset.z;b.setAttribute('aria-pressed',x.o===z)}}
-  else if(its.length){const o=owed(r);names($('res').querySelector('h2'),`${NAME[de]} skylder ${NAME[r.payer]}`);amount($('ra'),o);$('res').querySelector('p').textContent=`Egne varer ${kr(t[de])} + halvparten av felles ${kr(t.f/2)}`}
+  else if(its.length){const o=owed(r);names($('res').querySelector('h2'),`${NAME[de]} skylder ${NAME[r.payer]}`);amount($('ra'),o);$('res').querySelector('dl').replaceChildren(el('dt','',`Varer til ${NAME[de]}`),el('dd','num',kr(t[de])),el('dt','','Halvparten av felles'),el('dd','num',kr(t.f/2)))}
   $('undo').disabled=!undo.length;$('rest').textContent=un.length?`Resten er felles (${un.length})`:'Ferdig';$('rest').className=un.length?'t':'';
   document.documentElement.style.setProperty('--dock',$('dock').offsetHeight+'px');
   if(x&&x.id!==seen){const first=!seen;seen=x.id;if(!first)document.querySelector('#its .on')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
@@ -232,11 +240,25 @@ function assign(ids,z){
 /* sveip: streken følger fingeren. Venstre er Sindre, høyre er Ida, som på knappene. */
 let down=null,mute=false;const LANG=80;
 $('its').addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(!l||e.button||down||e.pointerType==='touch'&&(e.clientX<24||e.clientX>innerWidth-24))return;mute=false;down={l,id:l.dataset.i,x:e.clientX,y:e.clientY,pid:e.pointerId}});
-addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.pid)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
-  if(!dragging){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<=Math.abs(dy)){down=null;return}dragging=true}
-  const z=dx<0?'s':'i',k=Math.min(1,Math.abs(dx)/LANG),l=down.l;l.dataset.o=z;l.style.setProperty('--k',k);l.querySelector('.own').textContent=k===1?NAME[z]:''});
-const up=e=>{if(!down||e.pointerId!==down.pid)return;const d=down,dx=e.clientX-d.x,hit=dragging&&e.type==='pointerup'&&Math.abs(dx)>=LANG;down=null;if(!dragging)return;dragging=null;mute=true;setTimeout(()=>mute=false,50);
-  if(hit){ls.set('sveipt','1');const z=dx<0?'s':'i';if(R.get(cur).items[d.id].o!==z){assign([d.id],z);document.querySelector(`#its [data-i="${d.id}"]`)?.classList.remove('new');return}}draw()};
+const rolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const gummi=(dx,maks)=>Math.sign(dx)*maks*(1-Math.exp(-Math.abs(dx)/maks/2)); // gir etter, men stadig mindre
+// farten i px/ms over de siste 80 ms, så et raskt lite sveip også teller
+const spor=(d,e)=>{(d.p??=[]).push([e.timeStamp,e.clientX]);while(d.p.length>2&&e.timeStamp-d.p[0][0]>80)d.p.shift()};
+const fart=(d,e)=>{const a=d.p?.[0],b=d.p?.at(-1);return a&&b[0]>a[0]&&e.timeStamp-b[0]<60?(b[1]-a[1])/(b[0]-a[0]):0};
+const slapp=(d,e,min)=>{const dx=e.clientX-d.x,f=fart(d,e);return e.type==='pointerup'&&(Math.abs(dx)>=min?f*dx>=0||Math.abs(f)<.3:Math.abs(dx)>45&&Math.abs(f)>.45&&f*dx>0)};
+addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.pid)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,l=down.l;
+  if(!dragging){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<=Math.abs(dy)){down=null;return}dragging=true;down.ny=el('i','ny');l.insertBefore(down.ny,l.querySelector('.p'));l.classList.remove('new')}
+  spor(down,e);const nær=Math.abs(dx)>=LANG,z=dx<0?'s':'i',o=R.get(cur)?.items[down.id]?.o;
+  if(nær!==!!down.nær){down.nær=nær;l.classList.add('myk');clearTimeout(down.t);down.t=setTimeout(()=>l.classList.remove('myk'),240)}
+  down.k=nær?1:Math.min(.6,Math.abs(dx)/l.offsetWidth*1.4);down.dx=gummi(dx,9);
+  down.ny.classList.toggle('v',dx<0);l.style.setProperty('--k',down.k);l.style.setProperty('--dx',down.dx+'px');
+  const w=l.querySelector('.own');w.textContent=nær?NAME[z]:NAME[o]||''});
+const up=e=>{if(!down||e.pointerId!==down.pid)return;const d=down,l=d.l;down=null;if(!dragging)return;dragging=null;mute=true;setTimeout(()=>mute=false,50);clearTimeout(d.t);
+  const z=e.clientX<d.x?'s':'i',x=R.get(cur)?.items[d.id],før=x?.o;
+  if(x&&slapp(d,e,LANG)&&før!==z){ls.set('sveipt','1');assign([d.id],z);const n=document.querySelector(`#its [data-i="${d.id}"]`);if(!n||rolig())return;
+    n.style.setProperty('--k0',d.k);n.classList.toggle('new',d.k<1);if('sfi'.includes(før)){const g=el('i','gml');g.style.background=`var(--${før})`;n.prepend(g);setTimeout(()=>g.remove(),340)}
+    n.querySelector('.p').animate([{transform:`translateX(${d.dx}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'});return}
+  l.classList.add('myk');l.style.setProperty('--k',0);l.style.setProperty('--dx','0px');l.querySelector('.own').textContent=NAME[før]||'';setTimeout(()=>{if(!down&&l.isConnected)draw()},rolig()?0:240)};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('its').addEventListener('click',e=>{const l=e.target.closest('li');if(mute||!l)return;const id=l.dataset.i;act=act===id?null:id;
   // listen ligger stille til et eventuelt trykk nummer to er over
@@ -254,19 +276,26 @@ $('nedit').onclick=()=>editItem(turn(items(R.get(cur))).id);
 const angre=()=>{const w=undo.pop();if(!w)return;$('toast').hidden=true;const k=Object.keys(w);act=k.length===1?k[0]:null;patch(cur,{items:w})};
 addEventListener('keydown',e=>{if(!cur||$('dlg').open||e.altKey||e.repeat||e.target.matches?.('input,textarea'))return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();angre()}return}if('sfi'.includes(k)&&k.length===1)give(k)});
 /* sveip på forsiden: gjør opp, eller hent tilbake. Begge retninger virker. */
-{let d=null,stille=false;const NOK=90;
-for(const u of ['open','done'])$(u).addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(!l||e.button||d||e.pointerType==='touch'&&(e.clientX<24||e.clientX>innerWidth-24))return;stille=false;d={l,id:l.dataset.r,x:e.clientX,y:e.clientY,pid:e.pointerId,drar:false}});
+{let d=null,stille=false,vent=null;const NOK=90;
+for(const u of ['open','done'])$(u).addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(!l||e.button||d||vent||e.pointerType==='touch'&&(e.clientX<24||e.clientX>innerWidth-24))return;stille=false;d={l,id:l.dataset.r,x:e.clientX,y:e.clientY,pid:e.pointerId,drar:false}});
 addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.pid)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(!d.drar){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<=Math.abs(dy)){d=null;return}d.drar=dragging=true}
-  const r=R.get(d.id),kan=r&&!r.demo&&(r.settled||!tot(r).n),v=kan?dx:Math.sign(dx)*Math.min(Math.abs(dx),150)*.9;
-  d.l.style.setProperty('--dx',v+'px');d.l.className='drar'+(dx<0?' v':'')+(kan&&Math.abs(dx)>=NOK?' klar':'')});
-const slipp=e=>{if(!d||e.pointerId!==d.pid)return;const x=d,nok=x.drar&&e.type==='pointerup'&&Math.abs(e.clientX-x.x)>=NOK;d=null;if(!x.drar)return;dragging=null;stille=true;setTimeout(()=>stille=false,50);
-  const r=R.get(x.id);if(nok&&r&&!r.demo){if(r.settled){ls.set('sveipt-hent','1');endre([x.id],()=>({settled:null,krav:null}),'Kvitteringen er hentet tilbake');return}
-    const n=tot(r).n;if(!n){ls.set('sveipt-opp','1');endre([x.id],()=>({settled:Date.now(),krav:null}),'Kvitteringen er gjort opp');return}
-    toast(`Fordel ${n===1?'den siste varen':`de ${n} siste varene`} først`)}
-  x.l.className='';x.l.style.removeProperty('--dx');setTimeout(draw,220)};
-addEventListener('pointerup',slipp);addEventListener('pointercancel',slipp);
-$('lists').addEventListener('click',e=>{if(stille){e.preventDefault();e.stopPropagation()}},true)}
+  spor(d,e);const r=R.get(d.id);d.kan=!!r&&!r.demo&&(!!r.settled||!tot(r).n);
+  d.l.style.setProperty('--dx',(d.kan?dx:gummi(dx,90))+'px');d.l.style.setProperty('--k',Math.min(1,Math.max(0,(Math.abs(dx)-20)/50)));
+  d.l.className='aktiv drar'+(dx<0?' v':'')+(d.kan&&Math.abs(dx)>=NOK?' klar':'')});
+const lagre=()=>{if(!vent)return;const {id,t}=vent;clearTimeout(t);vent=null;dragging=null;const r=R.get(id);if(!r)return draw();
+  if(r.settled){ls.set('sveipt-hent','1');endre([id],()=>({settled:null,krav:null}),'Kvitteringen er hentet tilbake')}else{ls.set('sveipt-opp','1');endre([id],()=>({settled:Date.now(),krav:null}),'Kvitteringen er gjort opp')}
+  const n=document.querySelector(`#lists li[data-r="${id}"]`);if(n?.offsetHeight&&!rolig())n.animate([{height:0,opacity:0},{height:n.offsetHeight+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})};
+const slipp=e=>{if(!d||e.pointerId!==d.pid)return;const x=d,l=x.l,høyre=e.clientX>x.x;d=null;if(!x.drar)return;stille=true;setTimeout(()=>stille=false,50);
+  const r=R.get(x.id),nok=slapp(x,e,NOK);
+  if(nok&&x.kan&&r){ // raden glir ut, listen lukker seg, og så lagres det
+    if(rolig()){vent={id:x.id};return lagre()}
+    l.className='aktiv klar ut'+(høyre?'':' v');l.style.setProperty('--k',1);l.style.setProperty('--dx',(høyre?1:-1)*l.offsetWidth+'px');
+    l.animate([{height:l.offsetHeight+'px'},{height:0}],{duration:200,delay:170,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'});vent={id:x.id,t:setTimeout(lagre,370)};return}
+  dragging=null;if(nok&&r&&!r.demo){const n=tot(r).n;if(n)toast(`Fordel ${n===1?'den siste varen':`de ${n} siste varene`} først`)}
+  l.className='aktiv'+(høyre?'':' v');l.style.setProperty('--dx','0px');l.style.setProperty('--k',0);setTimeout(()=>{if(!d&&!vent&&l.isConnected)draw()},rolig()?0:330)};
+addEventListener('pointerup',slipp);addEventListener('pointercancel',slipp);addEventListener('pagehide',lagre);document.addEventListener('visibilitychange',()=>{if(document.hidden)lagre()});
+$('lists').addEventListener('click',e=>{if(stille||vent){e.preventDefault();e.stopPropagation()}},true)}
 addEventListener('resize',()=>{if(cur&&!dragging)draw()});
 
 /* dialog */
