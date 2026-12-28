@@ -56,7 +56,11 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 <div id="stat" role="status"></div></div></section>
 <section id="lists"><h2 id="oh">Ikke gjort opp</h2><ul id="open"></ul><div id="empty" hidden><p>Eksporter kvitteringen fra Trumf eller Coop som PDF, og velg den med knappen over. Har du bare papir, trykk «Bilde» og ta et skarpt bilde rett ovenfra. Eller se hvordan delingen virker først.</p><button id="bdemo" class="q">Prøv med en eksempelkvittering</button></div>
 <details id="old" hidden><summary>Oppgjorte kvitteringer</summary><ul id="done"></ul></details>
-<div id="tips"><details id="tsnar"><summary>Legg appen på hjemskjermen</summary><div class="tip">
+<div id="tips"><details id="tpdf"><summary>Slik henter du kvitteringen fra Coop eller Trumf</summary><div class="tip">
+<div data-os="ios"><h3>iPhone</h3><ol><li>Åpne kvitteringen i Coop- eller Trumf-appen og finn PDF-en.</li><li>Trykk på Del-knappen, firkanten med pil opp, og velg «Arkiver i Filer».</li><li>Åpne Kvitteringsdeling, trykk «Ny kvittering» og velg filen. Den ligger ofte under «Nylige».</li></ol><p>iPhone lar deg ikke dele rett hit, så filen må innom Filer.</p></div>
+<div data-os="android"><h3>Android</h3><ol><li>Åpne kvitteringen og finn PDF-en.</li><li>Trykk på Del og velg Kvitteringsdeling. Appen må være lagt på startskjermen først.</li></ol><p>Eller last ned PDF-en og velg den med «Ny kvittering».</p></div>
+<p>Finner du ingen PDF, ta et skjermbilde og velg det med «Bilde».</p></div></details>
+<details id="tsnar"><summary>Legg appen på hjemskjermen</summary><div class="tip">
 <div data-os="ios"><h3>iPhone</h3><ol><li>Åpne siden i Safari.</li><li>Trykk på Del-knappen, firkanten med pil opp. Ser du den ikke, trykk først på de tre prikkene.</li><li>Velg «Legg til på Hjem-skjerm», og trykk «Legg til».</li></ol>
 <p>Gjør det gjerne før du legger inn kvitteringer. Safari kan slette det som er lagret etter sju dager uten bruk.</p>
 <p>Appen på hjemskjermen starter tom. Er oversikten delt, send deg selv delelenken og lim den inn i appen. Hvis ikke, lagre en sikkerhetskopi her og hent den i appen.</p></div>
@@ -247,7 +251,7 @@ const SUM=/^((kjøpe|handle|total|slutt|ordre|vare|netto|brutto)?-?(sum|beløp)|
 const IKKEVARE=/trumf|bonus|utbytte|poeng|saldo|kundekort|medlems(nr|nummer|kort|kjøp|fordel)|bankaxept|mastercard|vipps|coopay|grunnlag|kvittering|\b(mva|org\.?\s?nr|bank(kort)?|kort|visa|amex|kredit|debet|debit|veksel|kontant|kontokort|spart|du sparte|opptjent|tjent|avrunding|øreavrunding|betaling|betalt|terminal|autorisasjon|ref)\b/i;
 function tolk(text){
   const L=text.split(/\r?\n/).map(l=>l.replace(/[−–]/g,'-').replace(/\t/g,'  ').trim()).filter(Boolean);let out=[],store='',date=null,total=null,name='',prev=null;
-  for(const l of L){if(!store&&l.length<60&&/\b(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|n[æa]rbutikken|matkroken)\b/i.test(l)&&!/www|@|trumf/i.test(l))store=l.replace(/\s{2,}.*$/,'').replace(/^\S{1,3}\s+(?=(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|matkroken)\b)/i,'');
+  for(const l of L){if(!store&&l.length<60&&/\b(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|n[æa]rbutikken|matkroken)\b/i.test(l)&&!/www|@|trumf/i.test(l))store=l.replace(/\s{2,}.*$/,'').replace(/^(\d+|\S{1,3})\s+(?=(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|matkroken)\b)/i,'');
     let m;if(!date&&(m=l.match(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d\d|\d\d)\b/))&&+m[2]<=12&&+m[1]<=31)date=`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
     if(!date&&(m=l.match(/\b20\d\d-\d\d-\d\d\b/)))date=m[0]}
   for(let l of L){
@@ -298,7 +302,7 @@ async function bilde(f){const u=p=>new URL('ocr/'+p,document.baseURI).href;stat(
 const ocrRett=t=>t.split('\n').map(l=>l.replace(/^[^\wæøåÆØÅ(+-]+/,'').replace(/(?<=[a-zæøå] +)(\d{2}[05])(9|6)(?= |$)/gi,(a,n,x)=>n+(x==='9'?'g':'G')).replace(/[^\wæøåÆØÅ%)]+$/,'').replace(/([\dOoIl|]{1,4}) ?[,.] ?([\dOoIl|]{2})$/,(a,k,o)=>/\d/.test(a)?(k+','+o).replace(/[Oo]/g,'0').replace(/[Il|]/g,'1'):a)).join('\n');
 async function files(fs){fs=[...fs];if(!fs.length||$('bfile').disabled)return;busy(true);stat('Leser filen …');
   try{for(const f of fs){let t='';
-    if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){t=await pdf(f);if(t.replace(/\s/g,'').length<20){stat('PDF-en er et bilde uten lesbar tekst. Lim inn teksten, eller skriv inn varene selv.');continue}}
+    if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)||(await f.slice(0,5).text())==='%PDF-'){t=await pdf(f);if(t.replace(/\s/g,'').length<20){stat('PDF-en er et bilde uten lesbar tekst. Lim inn teksten, eller skriv inn varene selv.');continue}}
     else if(/^image\//.test(f.type)){let o;try{o=ocrRett(await bilde(f))}catch(e){stat(e==='bilde'?'Bildet kunne ikke åpnes. Prøv et annet bilde, eller lim inn teksten.':'Bildeleseren startet ikke. Den må ha nett første gang. Prøv igjen, eller lim inn teksten.');continue}
       if(read(o)&&$('toast').hidden)toast(R.get(cur).total==null?'Fant ikke summen på bildet. Sjekk varene mot kvitteringen.':'Lest fra bilde. Sjekk varene mot kvitteringen.');continue}
     else{t=await f.text();if(/^\s*\{/.test(t)){const d=JSON.parse(t);if(d.app==='kvitteringsdeling'&&d.receipts){restore(d);continue}}
@@ -403,7 +407,7 @@ $('dstat').onclick=()=>tegnDel();$('dd').onclose=()=>{venter=null;$('dd').replac
 
 /* snarvei og widget: vis det som passer telefonen */
 {const ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,and=/Android/.test(ua);
-if(ios)document.querySelector('[data-os=android]').hidden=true;if(and){document.querySelector('[data-os=ios]').hidden=true;$('twid').hidden=true}
+const skjul=o=>document.querySelectorAll(`[data-os=${o}]`).forEach(x=>x.hidden=true);if(ios)skjul('android');if(and){skjul('ios');$('twid').hidden=true}
 if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)$('tsnar').hidden=true}
 $('bwid').onclick=async()=>{const u=location.origin+location.pathname,t=`Lag en widget til iPhone for nettsiden Kvitteringsdeling, der to personer deler dagligvarekvitteringer. Den skal ha to store knapper:
 1. «Ta bilde», som åpner ${u}#bilde
