@@ -162,9 +162,13 @@ const key=n=>String(n).toLowerCase().replace(/[^a-zæøå0-9]+/g,' ').trim();
 const KEY='kvitteringer-v1';
 const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'&&a?.[k]&&typeof a[k]=='object'?merge(a[k],b[k]):b[k];return o};
 const dump=()=>Object.fromEntries([...R].filter(([,r])=>!r.demo));
+// en side som har ligget i dvale, får ikke beskjed om hva en annen fane har lagret
+function frisk(){let t;try{t=localStorage.getItem(KEY)}catch{return}if(t===kjent)return;load();draw()}
+addEventListener('pageshow',e=>{if(e.persisted)frisk()});
 function save(){store();planlegg(1000)}
 const valid=r=>r&&typeof r==='object'&&r.items&&typeof r.items==='object'&&(r.payer==='s'||r.payer==='i')&&Object.values(r.items).every(x=>x&&(x.o==='x'||typeof x.p==='number'&&'usfi'.includes(x.o)));
-function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}for(const [id,r] of [...R])if(!r.demo)R.delete(id);for(const id in d)if(valid(d[id]))R.set(id,d[id])}
+let kjent=null; // det vi sist leste eller lagret
+function load(){let d={};try{kjent=localStorage.getItem(KEY);d=JSON.parse(kjent||'{}')}catch{}for(const [id,r] of [...R])if(!r.demo)R.delete(id);for(const id in d)if(valid(d[id]))R.set(id,d[id])}
 function create(id,r){R.set(id,r);save()}
 function patch(id,p){const r=R.get(id);if(!r)return;R.set(id,merge(r,p));save();draw()}
 function fjern(id){const r=R.get(id);R.delete(id);if(D&&!r.demo){D.x[id]=1;saveD()}save();if(cur===id)go(null);draw()}
@@ -260,7 +264,7 @@ addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.pid)return;const
   l.classList.toggle('klar',Math.abs(dx)>=LANG);l.style.setProperty('--dx',dx+'px')});
 const up=e=>{if(!down||e.pointerId!==down.pid)return;const d=down,l=d.l;down=null;if(!dragging)return;dragging=null;mute=true;setTimeout(()=>mute=false,50);
   const z=e.clientX<d.x?'s':'i',x=R.get(cur)?.items[d.id],før=x?.o,dx=d.dx||0;
-  if(x&&slapp(d,e,LANG)&&før!==z){ls.set('sveipt','1');assign([d.id],z);const n=document.querySelector(`#its [data-i="${d.id}"]`);if(!n)return;n.classList.remove('new');if(rolig())return;
+  if(x&&før!=='x'&&slapp(d,e,LANG)&&før!==z){ls.set('sveipt','1');assign([d.id],z);const n=document.querySelector(`#its [data-i="${d.id}"]`);if(!n)return;n.classList.remove('new');if(rolig())return;
     // den nye fargen fortsetter inn fra der fingeren slapp, og teksten glir hjem
     const o={duration:320,easing:'cubic-bezier(.16,1,.3,1)'},hjem=[{transform:`translateX(${dx}px)`},{transform:'none'}];n.classList.add('dr');
     if('sfi'.includes(før)){const g=el('i','gml');g.style.background=`var(--${før})`;n.prepend(g);g.animate(hjem,o)}
@@ -318,10 +322,12 @@ function ask(title,fields,opts={}){return new Promise(res=>{$('dh').textContent=
 const numv=x=>(x/100).toFixed(2).replace('.',',');
 async function editItem(id){const c=cur,x=id?R.get(c).items[id]:null,n=x?.q>1?x.q:2;
   const {act,v}=await ask(x?'Endre vare':'Ny vare',[{k:'n',l:'Vare',v:x?.n},{k:'p',l:'Pris totalt',v:x?numv(x.p):'',mode:x?.p<0?'text':'decimal'}],x?{split:`Del i ${n}`,del:1}:{});
-  if(act==='ok'){const p=parse(v.p);if(p==null)return toast('Skriv prisen som et tall, for eksempel 34,90.');v.n||=x?.n||'Vare';patch(c,{items:{[id||uid()]:x?{n:v.n,p}:{n:v.n,p,q:1,o:'u',k:Date.now()}}})}
+  if(act==='ok'){const p=parse(v.p);if(p==null)return toast('Skriv prisen som et tall, for eksempel 34,90.');v.n||=x?.n||'Vare';patch(c,{items:{[id||uid()]:x?{...(v.n!==x.n?{n:v.n}:{}),...(p!==x.p?{p}:{})}:{n:v.n,p,q:1,o:'u',k:Date.now()}}})}
   if(act==='del')patch(c,{items:{[id]:{o:'x'}}}),toast('Varen er fjernet',()=>patch(c,{items:{[id]:{o:x.o}}}));
-  if(act==='split'){const each=Math.trunc(x.p/n),add={[id]:{p:x.p-each*(n-1),q:1}};for(let j=1;j<n;j++)add[uid()+j]={n:x.n,p:each,q:1,o:x.o,k:x.k+j/100};patch(c,{items:add})}}
-async function editRec(){const c=cur,r=R.get(c),{act,v}=await ask('Endre kvittering',[{k:'s',l:'Butikk',v:r.store},{k:'d',l:'Dato',v:r.date,type:'date'},{k:'t',l:'Sum på kvitteringen',v:r.total!=null?numv(r.total):'',opt:1,mode:'decimal'}]);if(act!=='ok')return false;patch(c,{store:v.s||r.store,date:v.d,total:parse(v.t)});return true}
+  if(act==='split'){const y=R.get(c)?.items[id];if(!y||y.p!==x.p||y.o==='x')return toast('Varen ble nettopp endret på den andre telefonen. Prøv igjen.');
+    // samme navn på delene på begge telefonene, så de ikke blir doble hvis dere deler opp samtidig
+    const nyId=j=>{let i=id+'d'+j;while(R.get(c).items[i])i+='d'+j;return i},each=Math.trunc(x.p/n),add={[id]:{p:x.p-each*(n-1),q:1}};for(let j=1;j<n;j++)add[nyId(j)]={n:x.n,p:each,q:1,o:y.o,k:x.k+j/100};patch(c,{items:add})}}
+async function editRec(){const c=cur,r=R.get(c),{act,v}=await ask('Endre kvittering',[{k:'s',l:'Butikk',v:r.store},{k:'d',l:'Dato',v:r.date,type:'date'},{k:'t',l:'Sum på kvitteringen',v:r.total!=null?numv(r.total):'',opt:1,mode:'decimal'}]);if(act!=='ok')return false;{const t=parse(v.t),p={};if(v.s&&v.s!==r.store)p.store=v.s;if(v.d!==r.date)p.date=v.d;if(t!==(r.total??null))p.total=t;patch(c,p)}return true}
 
 let tt;function toast(m,undo){const t=$('toast');t.firstElementChild.textContent=m;const b=t.lastElementChild;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:4500)}
 
@@ -409,7 +415,7 @@ $('bdemo').onclick=()=>add({store:'Eksempelbutikken',total:437.3,items:[['Lettme
 const ut=()=>{const r=R.get(cur),n=tot(r).n;go(null);if(!r.demo)toast(n?`Lagret. ${n} ${n===1?'vare':'varer'} gjenstår å fordele.`:'Lagret')};$('back').onclick=$('rok').onclick=ut;$('rdel').onclick=()=>{if(confirm(`Slette hele kvitteringen?${D?` Den slettes også hos ${NAME[other[me]]}.`:''}`))kill(cur)};$('redit').onclick=editRec;$('iadd').onclick=()=>editItem();
 for(const p of 'si')$('p'+p).onclick=()=>{patch(cur,{payer:p})};
 $('rest').onclick=()=>{const u=items(R.get(cur)).filter(x=>x.o==='u').map(x=>x.id);u.length?(act=null,assign(u,'f')):ut()};$('undo').onclick=angre;
-$('wfix').onclick=e=>patch(cur,{items:{[uid()]:{n:'Differanse',p:+e.target.dataset.d,q:1,o:'f',k:Date.now()}}});
+$('wfix').onclick=e=>patch(cur,{items:{['diff'+tot(R.get(cur)).all]:{n:'Differanse',p:+e.target.dataset.d,q:1,o:'f',k:Date.now()}}});
 const samme=r=>r?.settled?[...R].filter(([,x])=>x.settled===r.settled).map(x=>x[0]):[];
 const tilbake=ids=>{const hele=ids.length===samme(R.get(cur)).length;endre(ids,()=>hele?{settled:null}:{settled:null,krav:null},`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} flyttet tilbake`)};
 $('oen').onclick=()=>tilbake([cur]);$('oalle').onclick=()=>tilbake(samme(R.get(cur)));
@@ -443,30 +449,51 @@ const apne=async(n,rid,c)=>{const u=un64(c);return JSON.parse(dec.decode(await c
 async function kall(sti,body){const r=await fetch(FS+sti,{method:'POST',credentials:'omit',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)}),d=await r.json().catch(()=>null);
   if(r.ok)return d;const s=(Array.isArray(d)?d[0]:d)?.error?.status||String(r.status);throw Object.assign(Error(s),{krasj:['FAILED_PRECONDITION','ALREADY_EXISTS','NOT_FOUND','ABORTED'].includes(s)})}
 const navn=(n,rid)=>`${ROT}/hus/${n.id}/k/${rid}`;
-const send=async(n,rid,o,u)=>(await kall(':commit',{writes:[{update:{name:navn(n,rid),fields:{c:{bytesValue:await las(n,rid,o)}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],...(u===undefined?{}:{currentDocument:u?{updateTime:u}:{exists:false}})}]})).writeResults[0].updateTime;
+// alt i samme kall blir synlig samtidig for den andre telefonen, eller ikke i det hele tatt
+const sendAlle=async(n,l)=>{const w=[];for(const [rid,o,u] of l)w.push({update:{name:navn(n,rid),fields:{c:{bytesValue:await las(n,rid,o)}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],...(u===undefined?{}:{currentDocument:u?{updateTime:u}:{exists:false}})});return(await kall(':commit',{writes:w})).writeResults.map(x=>x.updateTime)};
+const send=async(n,rid,o,u)=>(await sendAlle(n,[[rid,o,u]]))[0];
+// kvitteringer som er endret eller slettet her, men ikke bekreftet sendt
+const usendt=d=>{const ut=[...R].filter(([id,r])=>!r.demo&&!lik(r,d.b[id]?.v));for(const id in d.x)if(!R.has(id)&&d.b[id]?.v)ut.push([id,null]);return ut};
 const hent=async(n,fra)=>(await kall(`/hus/${n.id}:runQuery`,{structuredQuery:{from:[{collectionId:'k'}],...(fra?{where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:fra}}}}:{}),orderBy:[{field:{fieldPath:'t'},direction:'ASCENDING'}]}})).filter(x=>x.document).map(({document:d})=>({rid:d.name.split('/').pop(),u:d.updateTime,t:d.fields.t.timestampValue,c:d.fields.c.bytesValue}));
 const lik=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!lik(a[k],b[k]))return false;return true};
 // begge har endret siden sist: behold det som er endret her, og ta resten fra den andre
 const flett=(b,her,der)=>{const o={};for(const k of new Set([...Object.keys(her),...Object.keys(der)])){const x=her[k],y=der[k],z=b?.[k],v=x&&y&&typeof x==='object'&&typeof y==='object'?flett(z,x,y):lik(x,z)?y:x;if(v!==undefined)o[k]=v}return o};
+let sistEndret=0; // like etter en endring sjekkes det oftere
 function synk(){clearTimeout(synkT);if(!D||synker){igjenEtter=synker;return Promise.resolve()}synker=true;igjenEtter=false;
-  const kjor=async()=>{loadD();if(!D)return;const n=await nokler(D.k);let igjen=true;if(!D.p){D.p={};D.c=''}
+  const kjor=async()=>{loadD();if(!D)return;frisk();const n=await nokler(D.k);let igjen=true;if(!D.p){D.p={};D.c=''}
     for(let i=0;igjen&&i<4;i++){igjen=false;const d=D,ny=await hent(n,d.c&&new Date(new Date(d.c)-6e4).toISOString());if(D!==d)return;let endret=false;
-      for(const x of ny){if(x.t>d.c)d.c=x.t;if(x.rid.startsWith('varsel_')){try{const o=await apne(n,x.rid,x.c);if(D!==d)return;if(o.p)d.p[x.rid]=o.p;else{delete d.p[x.rid];if(V?.r===x.rid){V=null;ls.del(VKEY)}}}catch{}continue}const b=d.b[x.rid];if(b?.u===x.u||x.rid==='start')continue;let o;try{o=await apne(n,x.rid,x.c)}catch{continue}if(D!==d)return;
+      // alt låses opp først, så resten skjer i ett og ingenting halvferdig blir vist eller lagret
+      const inn=[];for(const x of ny)if(x.rid!=='start'&&d.b[x.rid]?.u!==x.u)try{inn.push([x,x.rid==='slutt'?null:await apne(n,x.rid,x.c)])}catch{}
+      if(D!==d)return;const tur=cur&&turn(items(R.get(cur)||{}));
+      for(const x of ny)if(x.t>d.c)d.c=x.t;
+      for(const [x,o] of inn){if(x.rid.startsWith('varsel_')){if(o.p)d.p[x.rid]=o.p;else{delete d.p[x.rid];if(V?.r===x.rid){V=null;ls.del(VKEY)}}continue}
         if(x.rid==='slutt'){D=N=null;saveD();varselAv();toast('Delingen er avsluttet. Kvitteringene dine ligger fortsatt her.');return}
-        const der=o?.r&&valid(o.r)?o.r:null,her=R.get(x.rid),bv=b?b.v:null;
+        // m er merket på denne versjonen, h er merkene på versjonene før. Finnes et av våre der, kom den sendingen frem selv om svaret ble borte.
+        const b=d.b[x.rid],h=[...(Array.isArray(o?.h)?o.h:[]),...(o?.m?[o.m]:[])],egen=d.s?.[x.rid]?.findLast(y=>h.includes(y.m));if(d.s)delete d.s[x.rid];
+        const der=o?.r&&valid(o.r)?o.r:null,her=R.get(x.rid),bv=egen?egen.v:b?b.v:null;
         if(!her?d.x[x.rid]!==1:lik(her,bv)){if(der){if(!lik(her,der)){R.set(x.rid,der);endret=true}}else if(her){R.delete(x.rid);endret=true}}
         else if(her&&der){const f=bv?flett(bv,her,der):merge(her,der);if(valid(f)&&!lik(f,her)){R.set(x.rid,f);endret=true}}
-        d.b[x.rid]={v:der,u:x.u}}
-      if(endret){store();if(cur&&!R.has(cur)){go(null);toast('Kvitteringen er slettet på den andre telefonen')}else if(onsket&&R.has(onsket.id)&&!cur){const o=onsket;onsket=null;Date.now()-o.t<3e4?go(o.id):draw()}else draw()}
-      const ut=[...R].filter(([id,r])=>!r.demo&&!lik(r,d.b[id]?.v)).map(([id,r])=>[id,r]);for(const id in d.x)if(!R.has(id)&&d.b[id]?.v)ut.push([id,null]);else if(R.has(id)||!d.b[id])delete d.x[id];
-      for(const [id,r] of ut){try{const u=await send(n,id,{r},d.b[id]?.u||'');if(D!==d)return;d.b[id]={v:r,u};if(!r)delete d.x[id]}catch(e){if(!e.krasj)throw e;igjen=true}}
+        d.b[x.rid]={v:der,u:x.u,h:h.slice(-30)}}
+      if(endret)store();if(inn.length)saveD();
+      if(endret){sistEndret=Date.now();
+        // fordeler dere samme kvittering samtidig, blir varen du ser på stående til du har valgt
+        if(tur?.o==='u'&&R.has(cur)){const its=items(R.get(cur));if(its.some(y=>y.o==='u')&&its.some(y=>y.id===tur.id))act=tur.id}
+        if(cur&&!R.has(cur)){go(null);toast('Kvitteringen er slettet på den andre telefonen')}else if(onsket&&R.has(onsket.id)&&!cur){const o=onsket;onsket=null;Date.now()-o.t<3e4?go(o.id):draw()}else draw()}
+      const ut=usendt(d);for(const id in d.x)if(R.has(id)||!d.b[id]?.v)delete d.x[id];
+      for(let k=0;k<ut.length;k+=100){const del=ut.slice(k,k+100).map(([id,r])=>({id,r,m:uid(),h:d.b[id]?.h||[]}));
+        // noter hva som sendes før det går, i tilfelle svaret blir borte eller appen lukkes
+        d.s??={};for(const y of del)d.s[y.id]=[...(d.s[y.id]||[]),{m:y.m,v:y.r}].slice(-5);saveD();
+        try{const u=await sendAlle(n,del.map(y=>[y.id,{r:y.r,m:y.m,h:y.h},d.b[y.id]?.u||'']));if(D!==d)return;del.forEach((y,q)=>{d.b[y.id]={v:y.r,u:u[q],h:[...y.h,y.m].slice(-30)};delete d.s[y.id];if(!y.r)delete d.x[y.id]});saveD();sistEndret=Date.now()}catch(e){if(!e.krasj)throw e;igjen=true}}
       if(V){const {r,...v}=V,vil={m:me,...v};if(!lik(d.p[r],vil)){await send(n,r,{p:vil});if(D!==d)return;if(V?.r===r)d.p[r]=vil}}
       saveD()}
     if(igjen)throw Error('konflikt');feil=0;sist=Date.now();const d=D;await sendVarsler(n,d).catch(()=>{});if(D===d)saveD()};
-  return(navigator.locks?navigator.locks.request('synk',kjor):kjor()).catch(()=>{feil++}).finally(()=>{synker=false;visStatus();planlegg(igjenEtter&&!feil?200:Math.min(10*2**feil,300)*1000)})}
+  return(navigator.locks?navigator.locks.request('synk',kjor):kjor()).catch(()=>{feil++}).finally(()=>{synker=false;visStatus();
+    // noe ble endret mens vi holdt på. Er appen på vei bort, må det sendes nå.
+    if(igjenEtter&&!feil&&document.hidden)return synk();
+    planlegg(!feil&&D&&(igjenEtter||usendt(D).length)?300:feil?Math.min(10*2**feil,300)*1000:Date.now()-sistEndret<12e4?4000:10000)})}
 function planlegg(ms){clearTimeout(synkT);if(D&&!document.hidden)synkT=setTimeout(synk,ms)}
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch{toast('Endringen ble ikke lagret. Nettleseren er full eller i privat modus.')}};
-document.addEventListener('visibilitychange',()=>{planlegg(0);if(document.hidden&&lesJ(KOE,[]).length)synk()});addEventListener('online',()=>{feil=0;planlegg(0)});
+const store=()=>{try{const t=JSON.stringify(dump());localStorage.setItem(KEY,t);kjent=t}catch{toast('Endringen ble ikke lagret. Nettleseren er full eller i privat modus.')}};
+document.addEventListener('visibilitychange',()=>{planlegg(0);if(document.hidden){if(D&&(lesJ(KOE,[]).length||usendt(D).length))synk()}else frisk()});addEventListener('online',()=>{feil=0;planlegg(0)});
 const visStatus=()=>{const t=!D?`Del med ${NAME[other[me]]}`:feil?'Ikke synket':sist?`Delt med ${NAME[other[me]]}`:'Synker …';$('dstat').textContent=t;$('dstat').classList.toggle('av',!!D&&feil>0);const s=$('dd').querySelector('[data-stat]');if(s)s.textContent=!D?'':feil?'Får ikke kontakt akkurat nå. Endringene ligger trygt her og sendes senere.':sist?'Alt er synket kl. '+new Date(sist).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})+'.':'Synker …'};
 
 /* varsler: hver telefon lager sitt eget varselnøkkelpar og legger det i den krypterte delingen.
