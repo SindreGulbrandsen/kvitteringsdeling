@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nb" data-theme="dark"><head><meta charset="utf-8"><title>Kvitteringsdeling</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com/v1/projects/kvitteringsdeling/; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com/v1/projects/kvitteringsdeling/; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Kvitteringer"><meta name="theme-color" content="#0f1115">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eceff3,#0f1115);--paper:light-dark(#fff,#1b1e24);--ink:light-dark(#15171c,#f1f3f6);--dim:light-dark(#575d68,#a4abb7);--soft:light-dark(#f1f3f6,#282c34);--line:light-dark(#e0e4ea,#30353e);--acc:light-dark(#1d5fe0,#8db4ff);--bad:light-dark(#943a00,#ffb27a);--badb:light-dark(#fff0e2,#3b2413);
@@ -8,7 +8,7 @@
 --on:#fff;--s:#2860c4;--f:#535c6b;--i:#b53571;--out:cubic-bezier(.16,1,.3,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}::selection{background:var(--f);color:var(--on)}
-body{margin:0;background:var(--bg);color:var(--ink);caret-color:var(--acc);font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:var(--bg);color:var(--ink);caret-color:var(--acc);font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.big{font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
 button,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:12px;padding:10px 18px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;touch-action:manipulation;transition:transform .15s var(--out),opacity .15s}
@@ -67,16 +67,16 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 </main>
 <style>
 #rec{padding-bottom:calc(var(--dock,220px) + 28px)}
-#bar{display:flex;align-items:center;padding-top:6px;padding-bottom:6px}#bar #back{display:flex;align-items:center;gap:4px;margin:0 auto 0 -10px;color:var(--ink)}#bar #rdel{margin-right:-10px}
+#bar{display:flex;align-items:center;position:sticky;top:0;z-index:4;background:var(--bg);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}#bar #back{display:flex;align-items:center;gap:4px;margin:0 auto 0 -10px;color:var(--ink)}#rok{padding:8px 18px}
 /* papiret, med revet kant nederst */
 #paper{--z:12px;background:var(--paper);border-radius:12px 12px 0 0;padding:20px 0 calc(var(--z) + 14px);-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--z)) no-repeat,conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) bottom/calc(var(--z)*2) var(--z) repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--z)) no-repeat,conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) bottom/calc(var(--z)*2) var(--z) repeat-x}
-.pad{padding:0 18px}#rs{font-size:24px;overflow-wrap:anywhere}#rd{color:var(--dim);margin:3px 0 12px;font-size:15px}
+.pad{padding:0 18px}#rs{font-size:24px;overflow-wrap:anywhere}#rh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#rh .t{margin:-9px -10px -9px 0}#rd{color:var(--dim);margin:3px 0 12px;font-size:15px}
 #pay{justify-content:space-between;padding-bottom:14px;font-size:15px;color:var(--dim)}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}.seg button{background:none;color:var(--dim);min-height:44px;border-radius:9px;padding:6px 18px}
 #ps[aria-pressed=true]{background:var(--s);color:var(--on)}#pi[aria-pressed=true]{background:var(--i);color:var(--on)}
 #tip{margin:0;padding:10px 18px;font-size:14px;color:var(--dim);border-top:1px dashed var(--line)}
 #its{list-style:none;margin:0;padding:6px 0;border-block:1px dashed var(--line)}
-#its li{position:relative;scroll-margin:70px 0 calc(var(--dock,220px) + 110px)}
+#its li{position:relative;scroll-margin:calc(70px + env(safe-area-inset-top,0px)) 0 calc(var(--dock,220px) + 110px)}
 #its .p{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 68px;gap:10px;align-items:center;min-height:50px;padding:6px 18px;background:none;color:var(--ink);border-radius:0;text-align:left;font-weight:500;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #its .p:active{transform:none}#its .p:focus-visible{outline-offset:-3px}
 #its b{font-weight:inherit;overflow-wrap:anywhere;line-height:1.25}#its small{font-size:13px;font-weight:400;opacity:.85;display:block}#its .p>.num{text-align:right}
@@ -88,13 +88,13 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #its li.new::before{animation:strek .32s var(--out)}@keyframes strek{from{transform:scaleX(0)}}
 #its li.on .p{font-weight:700}#its li.on::after{content:"";position:absolute;inset:3px 8px;border:2px solid var(--ink);border-radius:9px;pointer-events:none}
 #foot{padding-top:12px}#foot dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}#foot dt,#foot dd{margin:0}#foot dd{text-align:right}#foot .tot{font-weight:700;font-size:18px;padding-top:6px}
-#iadd{margin:10px 0 0 -10px}
+#iadd{margin:10px 0 0 -10px}#rdel{display:block;margin:20px auto 0;color:var(--bad)}
 #warn{padding:12px 14px;background:var(--badb);color:var(--bad);border-radius:12px;margin-top:12px;font-size:15px}#warn button{color:inherit;font-weight:600;padding-left:0;display:block}
 /* det du gjør nå, der tommelen er */
-#dock{position:fixed;inset:auto 0 0;background:var(--paper);border-radius:16px 16px 0 0;box-shadow:0 -6px 28px #10183020;padding:14px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
-#now{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px;align-items:center;min-height:48px;margin-bottom:10px}
-#nn{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#np{font-size:20px;font-weight:700}#nedit{margin-right:-10px}
-#to{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#to button{min-height:72px;padding:8px 4px;border-radius:16px;color:var(--on);font-size:18px;font-weight:700;line-height:1.25}#to span{display:block;font-size:14px;font-weight:500}
+#dock{position:fixed;inset:auto 0 0;background:var(--paper);border-radius:16px 16px 0 0;box-shadow:0 -6px 28px #10183020;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+#ask{display:flex;align-items:center;color:var(--dim);font-size:15px;margin-right:-10px}#ask span{margin-right:auto}#now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin-bottom:12px}
+#nn{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#np{font-size:20px;font-weight:700}
+#to{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#to button{min-height:64px;padding:8px 4px;border-radius:16px;color:var(--on);font-size:18px;font-weight:700;line-height:1.25}
 #to [data-z=s]{background:var(--s)}#to [data-z=f]{background:var(--f)}#to [data-z=i]{background:var(--i)}#to [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--on)}
 #res h2{font-size:18px;font-weight:550;letter-spacing:0;line-height:1.6}#ra{font-size:44px;letter-spacing:-.035em;margin:4px 0 0 -2px}#ra small{font-size:.5em;color:var(--dim)}#res p{margin:4px 0 0;color:var(--dim);font-size:15px}
 #more{display:flex;justify-content:space-between;align-items:center;margin-top:8px}#undo{margin-left:-10px}#rest.t{margin-right:-10px;color:var(--ink);font-weight:600}#rest:not(.t){min-width:150px}
@@ -103,16 +103,16 @@ dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);widt
 .seg [data-hvem=s][aria-pressed=true]{background:var(--s);color:var(--on)}.seg [data-hvem=i][aria-pressed=true]{background:var(--i);color:var(--on)}
 </style>
 <main id="rec" hidden>
-<div class="w" id="bar"><button id="back" class="t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle</button><button id="redit" class="t">Endre</button><button id="rdel" class="t">Slett</button></div>
-<div class="w"><div id="paper"><div class="pad"><h1 id="rs"></h1><p id="rd"></p>
+<div class="w" id="bar"><button id="back" class="t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Tilbake</button><button id="rok">Ferdig</button></div>
+<div class="w"><div id="paper"><div class="pad"><div id="rh"><h1 id="rs"></h1><button id="redit" class="t">Endre</button></div><p id="rd"></p>
 <div class="row" id="pay"><span>Betalt av</span><div class="seg"><button id="ps">Sindre</button><button id="pi">Ida</button></div></div></div>
-<p id="tip" hidden>Snarvei: sveip en vare mot venstre for Sindre, mot høyre for Ida.</p>
+<p id="tip"></p>
 <ul id="its"></ul>
 <div class="pad" id="foot"><dl class="num"><dt>Sindre</dt><dd data-sum="s"></dd><dt>Felles</dt><dd data-sum="f"></dd><dt>Ida</dt><dd data-sum="i"></dd><dt class="tot">Sum</dt><dd class="tot" data-sum="all"></dd></dl>
-<div id="warn" hidden><span></span> <button class="t" id="wfix">Legg differansen i felles</button></div><button id="iadd" class="t">Legg til vare</button></div></div></div>
+<div id="warn" hidden><span></span> <button class="t" id="wfix">Legg differansen i felles</button></div><button id="iadd" class="t">Legg til vare</button></div></div><button id="rdel" class="t">Slett kvitteringen</button></div>
 <div id="dock"><div class="w">
-<div id="sort"><div id="now"><div aria-live="polite"><div id="nn"></div></div><span id="np" class="num"></span><button id="nedit" class="t">Endre</button></div>
-<div id="to"><button data-z="s">Sindre<span class="num"></span></button><button data-z="f">Felles<span class="num"></span></button><button data-z="i">Ida<span class="num"></span></button></div></div>
+<div id="sort"><div id="ask"><span>Hvem er denne til?</span><button id="nedit" class="t">Endre</button><button id="ndel" class="t">Fjern</button></div><div id="now"><div aria-live="polite"><div id="nn"></div></div><span id="np" class="num"></span></div>
+<div id="to"><button data-z="s">Sindre</button><button data-z="f">Felles</button><button data-z="i">Ida</button></div></div>
 <div id="res" role="status" hidden><h2></h2><div id="ra" class="big num"></div><p></p></div>
 <div id="more"><button id="undo" class="t">Angre</button><button id="rest"></button></div></div></div>
 </main>
@@ -178,11 +178,11 @@ function drawRec(){
   const had=document.activeElement?.closest?.('#its li')?.dataset.i;
   $('its').hidden=!its.length;$('its').replaceChildren(...its.map(y=>rowEl(y,y.id===x?.id)));fresh.clear();
   if(had)document.querySelector(`#its [data-i="${had}"] .p`)?.focus({preventScroll:true});
-  $('tip').hidden=!un.length||!!ls.get('sveipt');
+  $('tip').hidden=!its.length||un.length>0&&!!ls.get('sveipt');$('tip').textContent=un.length?'Velg Sindre, Felles eller Ida nederst. Du kan også sveipe en vare mot venstre for Sindre eller høyre for Ida.':'Trykk på en vare for å endre eller fjerne den.';
   document.querySelectorAll('[data-sum]').forEach(d=>d.textContent=kr(t[d.dataset.sum]));
   const diff=r.total!=null?r.total-t.all:0;$('warn').hidden=!diff||!its.length;$('warn').firstElementChild.textContent=`Varene summerer til ${kr(t.all)}, men kvitteringen sier ${kr(r.total||0)}. Sjekk om noe er lest feil eller mangler.`;$('wfix').dataset.d=diff;
-  $('dock').hidden=!its.length;$('sort').hidden=!x;$('res').hidden=!!x;
-  if(x){$('nn').textContent=x.n;$('np').textContent=kr(x.p);for(const b of $('to').children){const z=b.dataset.z;b.lastElementChild.textContent=kr(t[z]);b.setAttribute('aria-pressed',x.o===z)}}
+  $('dock').hidden=!its.length;$('sort').hidden=!x;$('rok').hidden=!x&&its.length>0;$('res').hidden=!!x;
+  if(x){$('nn').textContent=x.n;$('np').textContent=kr(x.p);for(const b of $('to').children){const z=b.dataset.z;b.setAttribute('aria-pressed',x.o===z)}}
   else if(its.length){const o=owed(r);names($('res').querySelector('h2'),`${NAME[de]} skylder ${NAME[r.payer]}`);amount($('ra'),o);$('res').querySelector('p').textContent=`Egne varer ${kr(t[de])} + halvparten av felles ${kr(t.f/2)}`}
   $('undo').disabled=!undo.length;$('rest').textContent=un.length?`Resten er felles (${un.length})`:'Ferdig';$('rest').className=un.length?'t':'';
   document.documentElement.style.setProperty('--dock',$('dock').offsetHeight+'px');
@@ -191,7 +191,7 @@ function drawRec(){
 const amount=(e,v)=>e.replaceChildren(kr(v),el('small','',' kr'));
 // setning der navnene får fargen til personen
 const names=(e,t)=>e.replaceChildren(...t.split(/(Sindre|Ida)/).filter(Boolean).map(w=>{const z=w==='Sindre'?'s':w==='Ida'?'i':'';if(!z)return w;const n=el('span','who',w);n.style.setProperty('--w',`var(--${z})`);return n}));
-function go(id,push=true){cur=id;undo=[];act=seen=null;if(push)try{location.hash=id?'r-'+id:'start'}catch{}scrollTo(0,0);draw()}
+function go(id,push=true){$('toast').hidden=true;cur=id;undo=[];act=seen=null;if(push)try{location.hash=id?'r-'+id:'start'}catch{}scrollTo(0,0);draw()}
 const fromHash=()=>{const dk=kodeI(location.hash);if(dk){history.replaceState(null,'',location.pathname+'#start');cur=null;draw();if(D?.k===dk)toast('Denne telefonen er allerede koblet til');else{venter=dk;tegnDel()}return}const ny=location.hash.match(/^#(ny|bilde)$/);if(ny){history.replaceState(null,'',location.pathname+'#start');go(null,false);const b=$(ny[1]==='ny'?'bfile':'bcam');b.classList.add('vis');b.onblur=()=>b.classList.remove('vis');$('drop').scrollIntoView({block:'center'});b.focus({preventScroll:true});return}const m=location.hash.match(/^#r-(\w+)$/),id=m?m[1]:null;if(id!==cur)go(id,false)};addEventListener('hashchange',fromHash);
 
 function assign(ids,z){
@@ -213,8 +213,9 @@ addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('its').addEventListener('click',e=>{const l=e.target.closest('li');if(mute||!l)return;act=act===l.dataset.i?null:l.dataset.i;draw()});
 const give=z=>{const x=turn(items(R.get(cur)));if(x)assign([x.id],z)};
 $('to').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)give(b.dataset.z)});
+$('ndel').onclick=()=>{const c=cur,x=turn(items(R.get(c)));assign([x.id],'x');toast(`${x.n} er fjernet`,()=>patch(c,{items:{[x.id]:{o:x.o,a:!!x.a}}}))};
 $('nedit').onclick=()=>editItem(turn(items(R.get(cur))).id);
-const angre=()=>{const w=undo.pop();if(!w)return;const k=Object.keys(w);act=k.length===1?k[0]:null;patch(cur,{items:w})};
+const angre=()=>{const w=undo.pop();if(!w)return;$('toast').hidden=true;const k=Object.keys(w);act=k.length===1?k[0]:null;patch(cur,{items:w})};
 addEventListener('keydown',e=>{if(!cur||$('dlg').open||e.altKey||e.repeat||e.target.matches?.('input,textarea'))return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();angre()}return}if('sfi'.includes(k)&&k.length===1)give(k)});
 addEventListener('resize',()=>{if(cur&&!dragging)draw()});
 
@@ -242,16 +243,20 @@ function add(d,demo){const id=uid(),m=demo?new Map:known(),its={};
 /* lesing av kvitteringstekst, uten AI */
 const AMT=/-?\s?(?:\d{1,3}(?:[ .\u00a0]\d{3})+|\d+)[,.]\d{2}(?!\d|\s?(?:l|kg|g|cl|dl|ml|stk|pk|x|%)(?![a-zæøå]))-?/gi;
 const amt=t=>{let v=parse(t.replace(/-$/,'')),neg=/-/.test(t);if(/[ \u00a0]/.test(t.trim().replace(/^-\s/,'-'))&&Math.abs(v)>=1000000)v=parse(t.trim().split(/[ \u00a0]/).pop());return neg?-Math.abs(v):v};
+const SUM=/^((kjøpe|handle|total|slutt|ordre|vare|netto|brutto)?-?(sum|beløp)|total(t|en)?|å betale|(til|sum) betaling|betalt|sum (kjøp|varer))(?![a-zæøå])/i;
+const IKKEVARE=/trumf|bonus|utbytte|poeng|saldo|kundekort|medlems(nr|nummer|kort|kjøp|fordel)|bankaxept|mastercard|vipps|coopay|grunnlag|kvittering|\b(mva|org\.?\s?nr|bank(kort)?|kort|visa|amex|kredit|debet|debit|veksel|kontant|kontokort|spart|du sparte|opptjent|tjent|avrunding|øreavrunding|betaling|betalt|terminal|autorisasjon|ref)\b/i;
 function tolk(text){
-  const L=text.split(/\r?\n/).map(l=>l.replace(/[−–]/g,'-').replace(/\t/g,'  ').trim()).filter(Boolean),out=[];let store='',date=null,total=null,name='',prev=null;
-  for(const l of L){if(!store&&l.length<60&&/\b(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|n[æa]rbutikken|matkroken)\b/i.test(l)&&!/www|@|trumf/i.test(l))store=l.replace(/\s{2,}.*$/,'');
+  const L=text.split(/\r?\n/).map(l=>l.replace(/[−–]/g,'-').replace(/\t/g,'  ').trim()).filter(Boolean);let out=[],store='',date=null,total=null,name='',prev=null;
+  for(const l of L){if(!store&&l.length<60&&/\b(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|n[æa]rbutikken|matkroken)\b/i.test(l)&&!/www|@|trumf/i.test(l))store=l.replace(/\s{2,}.*$/,'').replace(/^\S{1,3}\s+(?=(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|matkroken)\b)/i,'');
     let m;if(!date&&(m=l.match(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d\d|\d\d)\b/))&&+m[2]<=12&&+m[1]<=31)date=`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
     if(!date&&(m=l.match(/\b20\d\d-\d\d-\d\d\b/)))date=m[0]}
   for(let l of L){
     if(/\b\d{1,2}[.\/-]\d{1,2}[.\/-](20)?\d\d\b/.test(l)&&!/[a-zæøå]{3,}.*\d,\d\d$/i.test(l))continue;
     l=l.replace(/\s*(kr\.?|nok)(?=\s|$)/gi,' ').replace(/\s+(0|12|15|25)([,.]0+)?\s?%(?=\s+-?\d+[,.]\d\d(\s|$))/g,'  ').trim();
     const a=[...l.matchAll(AMT)],last=a.length?amt(a[a.length-1][0]):null;
-    if(/^(sum|total(t|sum)?|å betale|til betaling|beløp|totalbeløp)\b/i.test(l)&&!/rabatt|mva/i.test(l)){if(last!=null){total=last;break}continue}
+    // summen kan stå øverst (som i appene) eller etter varene. Etter varene er resten betaling, bonus og mva.
+    if(SUM.test(l)&&!/rabatt|mva/i.test(l)){if(last!=null){total=last;if(out.length)break}name='';continue}
+    if(last>0&&out.length>1&&last===out.reduce((a,x)=>a+x.p,0)){total=last;break}
     if(/^(del|sub)[ -]?(sum|total)/i.test(l))continue;
     // "2 x 21,90  43,80" eller "0,452 kg x 39,90  18,03"
     const q=l.match(/^(\d+(?:[,.]\d+)?)\s*(stk|kg|x|\*|à|@)[\s.]*(?:x|\*|à|@|kg|stk|\/|\s|-)*(?=\d)/i);
@@ -261,11 +266,12 @@ function tolk(text){
     if(last==null){name=/[a-zæøå]{2}/i.test(l)&&l.length<60?l:'';continue}
     let nm=l.slice(0,a[0].index).replace(/[\s.:;*-]+$/,'').trim();
     if(/rabatt|kupong|avslag|tilbud|spart|medlemspris/i.test(nm||name)&&(last<0||/rabatt|kupong|avslag/i.test(nm||name))){const d=-Math.abs(last);if(prev&&!/total|handel|hele/i.test(nm)&&prev.p+d>=0)prev.p+=d;else out.push({name:nm||'Rabatt',qty:1,p:d});name='';continue}
-    if(/\b(mva|org\.?\s?nr|bank(axept|kort)?|visa|mastercard|trumf|bonus|saldo|veksel|kontant|kontokort|vipps|coopay|grunnlag|spart)\b/i.test(nm)){name='';continue}
+    if(IKKEVARE.test(nm||name)){name='';continue}
     if(/^(\+|tast)?\s*pant\b/i.test(nm)&&last>0&&prev){prev.p+=last;continue}
     if(!nm)nm=name;name='';if(!/[a-zæøå]{2}/i.test(nm))continue;
     let n=1,m;if(m=nm.match(/^(\d{1,2})\s*(?:x|stk)\s+(.+)/i)){n=+m[1];nm=m[2]}else if(m=nm.match(/^(.+?)(?:\s{2,}|\s+x\s?)(\d{1,2})(?:\s*(?:x|stk))?$/i)){n=+m[2];nm=m[1]}
     prev={name:nm.replace(/\s{2,}/g,' ').trim(),qty:n,p:last};out.push(prev)}
+  if(total!=null&&out.length>1)out=out.filter(x=>x.p!==total);
   return{store:store||'Kvittering',date,total:total==null?null:total/100,items:out.map(x=>({name:x.name,qty:x.qty,price:x.p/100}))}}
 const stat=t=>{$('stat').textContent=t};
 function read(text){const d=tolk(text);if(!d.items.length){$('txt').value=text.trim();$('tbox').hidden=false;stat('Fant ingen varer med pris. Teksten fra filen ligger over. Rett den og prøv igjen, eller skriv inn varene selv.');return}
@@ -288,8 +294,8 @@ async function bilde(f){const u=p=>new URL('ocr/'+p,document.baseURI).href;stat(
   stat('Henter bildeleseren …');if(!window.Tesseract)await lib('./ocr/tesseract.min.js');
   const w=await Tesseract.createWorker('nor',1,{workerPath:u('worker.min.js'),corePath:u('tesseract-core-simd-lstm.wasm.js'),langPath:u('').replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',errorHandler(){},logger:m=>{if(m.status==='recognizing text')stat(`Leser bildet … ${Math.round(m.progress*100)} %`)}});
   try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return(await w.recognize(c,{rotateAuto:true})).data.text}finally{w.terminate()}}
-// vanlige lesefeil i prisen sist på linjen: "43, 80", "4O,5O"
-const ocrRett=t=>t.split('\n').map(l=>l.replace(/^[^\wæøåÆØÅ(+-]+/,'').replace(/[^\wæøåÆØÅ%)]+$/,'').replace(/([\dOoIl|]{1,4}) ?[,.] ?([\dOoIl|]{2})$/,(a,k,o)=>/\d/.test(a)?(k+','+o).replace(/[Oo]/g,'0').replace(/[Il|]/g,'1'):a)).join('\n');
+// vanlige lesefeil: "43, 80" og "4O,5O" i prisen sist på linjen, og "2509" for "250g" i navnet
+const ocrRett=t=>t.split('\n').map(l=>l.replace(/^[^\wæøåÆØÅ(+-]+/,'').replace(/(?<=[a-zæøå] +)(\d{2}[05])(9|6)(?= |$)/gi,(a,n,x)=>n+(x==='9'?'g':'G')).replace(/[^\wæøåÆØÅ%)]+$/,'').replace(/([\dOoIl|]{1,4}) ?[,.] ?([\dOoIl|]{2})$/,(a,k,o)=>/\d/.test(a)?(k+','+o).replace(/[Oo]/g,'0').replace(/[Il|]/g,'1'):a)).join('\n');
 async function files(fs){fs=[...fs];if(!fs.length||$('bfile').disabled)return;busy(true);stat('Leser filen …');
   try{for(const f of fs){let t='';
     if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){t=await pdf(f);if(t.replace(/\s/g,'').length<20){stat('PDF-en er et bilde uten lesbar tekst. Lim inn teksten, eller skriv inn varene selv.');continue}}
@@ -306,9 +312,9 @@ $('bman').onclick=()=>{add({store:'Ny kvittering',items:[]});editRec()};
 $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');files(e.dataTransfer.files)};
 addEventListener('paste',e=>{if(!cur&&e.clipboardData?.files.length){e.preventDefault();files(e.clipboardData.files)}});
 $('bdemo').onclick=()=>add({store:'Eksempelbutikken',total:437.3,items:[['Lettmelk 1 l',2,43.8],['Grovbrød',1,39.9],['Kyllingfilet 700 g',1,109],['Proteinyoghurt',3,68.7],['Shampo',1,54.9],['Energidrikk m/pant',2,49.8],['Bananer 0,9 kg',1,22.3],['Norvegia 500 g',1,48.9]].map(([name,qty,price])=>({name,qty,price}))},true);
-$('back').onclick=()=>go(null);$('rdel').onclick=()=>kill(cur);$('redit').onclick=editRec;$('iadd').onclick=()=>editItem();
+const ut=()=>{const r=R.get(cur),n=tot(r).n;go(null);if(!r.demo)toast(n?`Lagret. ${n} ${n===1?'vare':'varer'} gjenstår å fordele.`:'Lagret')};$('back').onclick=$('rok').onclick=ut;$('rdel').onclick=()=>{if(confirm(`Slette hele kvitteringen?${D?` Den slettes også hos ${NAME[other[me]]}.`:''}`))kill(cur)};$('redit').onclick=editRec;$('iadd').onclick=()=>editItem();
 for(const p of 'si')$('p'+p).onclick=()=>{patch(cur,{payer:p})};
-$('rest').onclick=()=>{const u=items(R.get(cur)).filter(x=>x.o==='u').map(x=>x.id);u.length?(act=null,assign(u,'f')):go(null)};$('undo').onclick=angre;
+$('rest').onclick=()=>{const u=items(R.get(cur)).filter(x=>x.o==='u').map(x=>x.id);u.length?(act=null,assign(u,'f')):ut()};$('undo').onclick=angre;
 $('wfix').onclick=e=>patch(cur,{items:{[uid()]:{n:'Differanse',p:+e.target.dataset.d,q:1,o:'f',k:Date.now()}}});
 $('bset').onclick=()=>{const ids=[...R].filter(([,r])=>!r.demo&&!r.settled&&!tot(r).n).map(x=>x[0]),t=Date.now();for(const i of ids)patch(i,{settled:t});toast(`${ids.length} ${ids.length===1?'kvittering':'kvitteringer'} gjort opp`,()=>ids.forEach(i=>patch(i,{settled:null})))};
 $('vipps').onclick=()=>{const {b}=balance(),t=numv(Math.abs(b)),cr=b>0?'s':'i',de=other[cr],h=me===de?`Send til ${NAME[cr]} i Vipps.`:`Velg «Be om» og ${NAME[de]} i Vipps.`;toast(`${t} kr. ${h}`);navigator.clipboard?.writeText(t).then(()=>toast(`${t} er kopiert. ${h}`),()=>{})};
