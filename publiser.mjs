@@ -7,7 +7,7 @@ import {gzipSync} from 'node:zlib';
 
 const PROSJEKT='kvitteringsdeling', SITE=process.env.SITE||PROSJEKT;
 const FILER=['index.html','sw.js','manifest.json','pdf.min.js','pdf.worker.min.js','icon-180.png','icon-192.png','icon-512.png',
-  'ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-simd-lstm.wasm.js','ocr/nor.traineddata.gz','ocr/LICENSE'];
+  'ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-simd-lstm.wasm.js','ocr/nor.traineddata.gz','ocr/LICENSE','qr/jsqr.min.js','qr/LICENSE'];
 const API='https://firebasehosting.googleapis.com/v1beta1/';
 const token=execSync('gcloud auth print-access-token',{encoding:'utf8'}).trim();
 const auth={authorization:'Bearer '+token,'x-goog-user-project':PROSJEKT};

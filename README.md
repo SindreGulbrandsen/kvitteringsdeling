@@ -13,3 +13,5 @@ Sikkerhetsreglene i `index.html` hindrer siden i å kontakte andre enn seg selv,
 Legg aldri kvitteringer eller sikkerhetskopier i dette repoet.
 
 Bilder leses på telefonen med [Tesseract.js](https://github.com/naptha/tesseract.js) og norsk språkfil fra [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) (Apache 2.0). Filene ligger i `ocr/`.
+
+QR-koder leses på telefonen med [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0). Filene ligger i `qr/`. Kamerabildet lagres ikke og sendes ikke noe sted.
