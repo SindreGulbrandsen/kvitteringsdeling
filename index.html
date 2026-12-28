@@ -38,6 +38,9 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #drop .t{font-size:15px}#alt{justify-content:center;margin-top:4px}
 #stat{font-size:15px;font-weight:550}#stat:not(:empty){margin:8px 0}#tbox{padding-bottom:8px}
 #lists{padding:32px 0 calc(32px + env(safe-area-inset-bottom,0px))}#lists h2{font-size:18px;margin:0 0 10px}#lists ul{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:16px;overflow:hidden}
+#lists .hs{margin:10px 0 0;font-size:14px;color:var(--dim)}
+#open li,#done li{position:relative;overflow:hidden;background:var(--soft)}#lists #open button,#lists #done button{position:relative;background:var(--paper);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform:translateX(var(--dx,0px));transition:transform .2s var(--out)}#lists li.drar button{transition:none!important}
+#lists .bak{position:absolute;inset:0;display:none;align-items:center;padding:0 18px;font-size:15px;font-weight:600;color:var(--dim)}#lists .drar .bak{display:flex}#lists .drar.v .bak{justify-content:flex-end}#lists .drar.klar{background:var(--ink)}#lists .drar.klar .bak{color:var(--bg)}
 #lists li+li{border-top:1px solid var(--line)}
 #lists li button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;text-align:left;background:none;color:var(--ink);border-radius:0;padding:14px 16px}#lists li button:active{transform:none;background:var(--soft)}#lists li button:focus-visible{outline-offset:-3px}
 #lists li button>:nth-child(even){text-align:right;justify-self:end}
@@ -56,8 +59,8 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 <input id="file" type="file" accept="image/*,application/pdf,.pdf,.txt,.csv,.html,.htm,.json,text/plain,text/html,application/json" multiple hidden><input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <div id="tbox" hidden><p style="margin-bottom:6px"><label for="txt">Tekst fra kvitteringen</label></p><textarea id="txt" rows="6"></textarea><button id="bread" style="margin-top:10px">Les teksten</button></div>
 <div id="stat" role="status"></div></div></section>
-<section id="lists"><h2 id="oh">Ikke gjort opp</h2><ul id="open"></ul><div id="empty" hidden><p>Lagre kvitteringen fra Trumf eller Coop på telefonen, og velg den med knappen over. Har du bare papir, ta et skarpt bilde rett ovenfra. Eller se hvordan delingen virker først.</p><button id="bdemo" class="q">Prøv med en eksempelkvittering</button></div>
-<details id="old" hidden><summary>Oppgjorte kvitteringer</summary><ul id="done"></ul></details>
+<section id="lists"><h2 id="oh">Ikke gjort opp</h2><ul id="open"></ul><p id="hs1" class="hs">Sveip en kvittering for å gjøre den opp.</p><div id="empty" hidden><p>Lagre kvitteringen fra Trumf eller Coop på telefonen, og velg den med knappen over. Har du bare papir, ta et skarpt bilde rett ovenfra. Eller se hvordan delingen virker først.</p><button id="bdemo" class="q">Prøv med en eksempelkvittering</button></div>
+<details id="old" hidden><summary>Oppgjorte kvitteringer</summary><ul id="done"></ul><p id="hs2" class="hs">Sveip en kvittering for å hente den tilbake.</p></details>
 <div id="tips"><details id="tpdf"><summary>Hent kvittering fra Trumf eller Coop</summary><div class="tip">
 <div data-os="ios"><h3>iPhone</h3><ol><li>Åpne kvitteringen i Trumf- eller Coop-appen.</li><li>Trykk på Del-knappen, firkanten med pil opp, og velg «Arkiver i Filer».</li><li>Åpne Kvitteringsdeling, trykk «Trumf eller Coop» og så «Velg fil». Filen ligger ofte under «Nylige».</li></ol><p>iPhone lar deg ikke dele rett hit, så filen må innom Filer.</p></div>
 <div data-os="android"><h3>Android</h3><ol><li>Åpne kvitteringen i Trumf- eller Coop-appen.</li><li>Trykk på Del og velg Kvitteringsdeling. Appen må være lagt på startskjermen først.</li></ol><p>Eller last den ned og velg den med «Trumf eller Coop».</p></div>
@@ -172,9 +175,9 @@ function drawHome(){
   const all=[...R].sort((x,y)=>String(y[1].date).localeCompare(String(x[1].date))||y[1].created-x[1].created),li=([id,r])=>{
     const t=tot(r),l=el('li'),bt=el('button'),o=owed(r);
     bt.append(el('span','',r.store||'Kvittering'),el('span','num',kr(t.all)),el('small','',`${dato(r.date)}, betalt av ${NAME[r.payer]}${kravAv(r)?', krav sendt':''}`),el('small',t.n?'todo':'num',t.n?`${t.n} igjen`:`${NAME[other[r.payer]]}: ${kr(o)}`));
-    bt.onclick=()=>go(id);l.append(bt);return l};
+    bt.onclick=()=>go(id);l.dataset.r=id;const bak=el('span','bak',r.settled?'Hent tilbake':t.n?`${t.n} igjen`:'Gjør opp');bak.setAttribute('aria-hidden','true');l.append(bak,bt);return l};
   const op=all.filter(x=>!x[1].settled),dn=all.filter(x=>x[1].settled);
-  $('open').replaceChildren(...op.map(li));$('done').replaceChildren(...dn.map(li));$('old').hidden=!dn.length;$('oh').hidden=!op.length;$('empty').hidden=all.length>0;const bk=+ls.get('backup');$('bkd').textContent=bk?'Sist lagret '+new Date(bk).toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):'';
+  $('open').replaceChildren(...op.map(li));$('done').replaceChildren(...dn.map(li));$('old').hidden=!dn.length;$('oh').hidden=!op.length;$('empty').hidden=all.length>0;$('hs1').hidden=!!ls.get('sveipt-opp')||!op.some(([,r])=>!r.demo&&!tot(r).n);$('hs2').hidden=!!ls.get('sveipt-hent');const bk=+ls.get('backup');$('bkd').textContent=bk?'Sist lagret '+new Date(bk).toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):'';
 }
 function tegnKrav(ks){
   const ut=[],dag=t=>new Date(t).toLocaleDateString('nb-NO',{day:'numeric',month:'long'}),kn=(t,c,f)=>{const b=el('button',c,t);b.onclick=f;return b};
@@ -242,6 +245,20 @@ $('ndel').onclick=()=>{const c=cur,x=turn(items(R.get(c)));assign([x.id],'x');to
 $('nedit').onclick=()=>editItem(turn(items(R.get(cur))).id);
 const angre=()=>{const w=undo.pop();if(!w)return;$('toast').hidden=true;const k=Object.keys(w);act=k.length===1?k[0]:null;patch(cur,{items:w})};
 addEventListener('keydown',e=>{if(!cur||$('dlg').open||e.altKey||e.repeat||e.target.matches?.('input,textarea'))return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();angre()}return}if('sfi'.includes(k)&&k.length===1)give(k)});
+/* sveip på forsiden: gjør opp, eller hent tilbake. Begge retninger virker. */
+{let d=null,stille=false;const NOK=90;
+for(const u of ['open','done'])$(u).addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(!l||e.button||d||e.pointerType==='touch'&&(e.clientX<24||e.clientX>innerWidth-24))return;stille=false;d={l,id:l.dataset.r,x:e.clientX,y:e.clientY,pid:e.pointerId,drar:false}});
+addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.pid)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.drar){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<=Math.abs(dy)){d=null;return}d.drar=dragging=true}
+  const r=R.get(d.id),kan=r&&!r.demo&&(r.settled||!tot(r).n),v=kan?dx:Math.sign(dx)*Math.min(Math.abs(dx),150)*.9;
+  d.l.style.setProperty('--dx',v+'px');d.l.className='drar'+(dx<0?' v':'')+(kan&&Math.abs(dx)>=NOK?' klar':'')});
+const slipp=e=>{if(!d||e.pointerId!==d.pid)return;const x=d,nok=x.drar&&e.type==='pointerup'&&Math.abs(e.clientX-x.x)>=NOK;d=null;if(!x.drar)return;dragging=null;stille=true;setTimeout(()=>stille=false,50);
+  const r=R.get(x.id);if(nok&&r&&!r.demo){if(r.settled){ls.set('sveipt-hent','1');endre([x.id],()=>({settled:null,krav:null}),'Kvitteringen er hentet tilbake');return}
+    const n=tot(r).n;if(!n){ls.set('sveipt-opp','1');endre([x.id],()=>({settled:Date.now(),krav:null}),'Kvitteringen er gjort opp');return}
+    toast(`Fordel ${n===1?'den siste varen':`de ${n} siste varene`} først`)}
+  x.l.className='';x.l.style.removeProperty('--dx');setTimeout(draw,220)};
+addEventListener('pointerup',slipp);addEventListener('pointercancel',slipp);
+$('lists').addEventListener('click',e=>{if(stille){e.preventDefault();e.stopPropagation()}},true)}
 addEventListener('resize',()=>{if(cur&&!dragging)draw()});
 
 /* dialog */
