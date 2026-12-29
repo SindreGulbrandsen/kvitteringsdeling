@@ -102,7 +102,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 /* under sveip ligger raden og den nye fargen kant i kant, og begge følger fingeren */
 #its li.dr{overflow:hidden}#its .p,#its li.dr::before,#its li.dr::after{transform:translateX(var(--dx,0px))}#its li.dr .p{transition:none;will-change:transform}
 #its li>.ny{display:flex;align-items:center;justify-content:flex-end;padding:0 12px;background:var(--i);color:var(--on);font-style:normal;font-size:14px;font-weight:600;opacity:.6;transform:translateX(calc(var(--dx,0px) - 100% - 8px));transition:opacity .12s;will-change:transform}#its li>.ny.v{justify-content:flex-start;background:var(--s);transform:translateX(calc(var(--dx,0px) + 100% + 8px))}
-#its li.klar>.ny{opacity:1}#its li.myk .p,#its li.myk::before,#its li.myk::after,#its li.myk>.ny{transition:transform .28s var(--out)}
+#its li>.hold{background:#b3261e;transform-origin:left;animation:hold .55s linear .15s both}@keyframes hold{from{transform:scaleX(0)}}#its li.holdes .p{color:#fff}#its li.klar>.ny{opacity:1}#its li.myk .p,#its li.myk::before,#its li.myk::after,#its li.myk>.ny{transition:transform .28s var(--out)}
 #its li.on .p{font-weight:700}#its li.on::after{content:"";position:absolute;inset:3px 8px;border:2px solid var(--ink);border-radius:9px;pointer-events:none}
 #foot{padding-top:12px}#foot dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}#foot dt,#foot dd{margin:0}#foot dd{text-align:right}#foot .tot{font-weight:700;font-size:18px;padding-top:6px}
 #iadd{margin:10px 0 0 -10px}#opp{margin-top:20px;font-size:15px;color:var(--dim)}#opp p{margin:0 0 10px}#opp .q{background:var(--paper)}#rdel{display:block;margin:20px auto 0;color:var(--bad)}
@@ -227,7 +227,7 @@ function drawRec(){
   const had=document.activeElement?.closest?.('#its li')?.dataset.i;
   $('its').hidden=!its.length;$('its').replaceChildren(...its.map(y=>rowEl(y,y.id===x?.id)));fresh.clear();
   if(had)document.querySelector(`#its [data-i="${had}"] .p`)?.focus({preventScroll:true});
-  $('tip').hidden=!its.length||un.length>0&&!!ls.get('sveipt')&&!!ls.get('dobbel');$('tip').textContent=un.length?'Bruk knappene nederst, eller sveip en vare mot venstre for Sindre og høyre for Ida. Dobbelttrykk for felles.':'Trykk på en vare for å endre eller fjerne den.';
+  $('tip').hidden=!its.length||un.length>0&&!!ls.get('sveipt')&&!!ls.get('dobbel');$('tip').textContent=un.length?'Bruk knappene nederst, eller sveip en vare mot venstre for Sindre og høyre for Ida. Dobbelttrykk for felles. Hold inne for å fjerne.':'Trykk på en vare for å endre den, eller hold den inne for å fjerne den.';
   document.querySelectorAll('[data-sum]').forEach(d=>d.textContent=kr(t[d.dataset.sum]));
   const diff=r.total!=null?r.total-t.all:0;$('warn').hidden=!diff||!its.length;$('warn').firstElementChild.textContent=`Varene summerer til ${kr(t.all)}, men kvitteringen sier ${kr(r.total||0)}. Sjekk om noe er lest feil eller mangler.`;$('wfix').dataset.d=diff;
   $('dock').hidden=!its.length;$('sort').hidden=!x;{const n=samme(r).length;$('opp').hidden=!r.settled;$('oalle').hidden=n<2;$('oalle').textContent=`Flytt tilbake hele oppgjøret (${n})`}$('rok').hidden=!un.length&&its.length>0;$('res').hidden=!!x;
@@ -251,8 +251,13 @@ function assign(ids,z){
   patch(cur,{items:now})}
 
 /* sveip: streken følger fingeren. Venstre er Sindre, høyre er Ida, som på knappene. */
-let down=null,mute=false;const LANG=72;
-$('its').addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(!l||e.button||down||e.pointerType==='touch'&&(e.clientX<24||e.clientX>innerWidth-24))return;mute=false;down={l,id:l.dataset.i,x:e.clientX,y:e.clientY,pid:e.pointerId}});
+let down=null,mute=false;const LANG=72,HOLD=700;
+$('its').addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(!l||e.button||down||e.pointerType==='touch'&&(e.clientX<24||e.clientX>innerWidth-24))return;mute=false;const d=down={l,id:l.dataset.i,x:e.clientX,y:e.clientY,pid:e.pointerId};
+  // hold inne for å fjerne. Raden fylles mens du holder, og slipper eller flytter du fingeren, skjer det ingenting.
+  l.insertBefore(el('i','hold'),l.querySelector('.p'));setTimeout(()=>{if(down===d&&!dragging&&l.isConnected)l.classList.add('holdes')},350);
+  setTimeout(()=>{if(down!==d||dragging||!l.isConnected)return;slippHold(l);down=null;mute=true;forst=null;navigator.vibrate?.(15);fjernVare(d.id)},HOLD)});
+const slippHold=l=>{l.classList.remove('holdes');l.querySelector('.hold')?.remove()};
+$('its').addEventListener('contextmenu',e=>e.preventDefault());
 const rolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gummi=(dx,maks)=>Math.sign(dx)*maks*(1-Math.exp(-Math.abs(dx)/maks)); // gir etter, men stadig mindre
 // farten i px/ms over de siste 80 ms, så et raskt lite sveip også teller
@@ -261,10 +266,10 @@ const fart=(d,e)=>{const a=d.p?.[0],b=d.p?.at(-1);return a&&b[0]>a[0]&&e.timeSta
 const slapp=(d,e,min)=>{const dx=e.clientX-d.x,f=fart(d,e);return e.type==='pointerup'&&(Math.abs(dx)>=min?f*dx>=0||Math.abs(f)<.3:Math.abs(dx)>26&&Math.abs(f)>.35&&f*dx>0)};
 // avstanden regnes fra der draget begynte, så raden ikke hopper når det starter
 addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.pid)return;const l=down.l;
-  if(!dragging){const x=e.clientX-down.x,y=e.clientY-down.y;if(Math.hypot(x,y)<8)return;if(Math.abs(x)<=Math.abs(y)){down=null;return}dragging=true;down.x=e.clientX;down.ny=l.insertBefore(el('i','ny'),l.querySelector('.p'));l.classList.remove('new');l.classList.add('dr')}
+  if(!dragging){const x=e.clientX-down.x,y=e.clientY-down.y;if(Math.hypot(x,y)<8)return;slippHold(l);if(Math.abs(x)<=Math.abs(y)){down=null;return}dragging=true;down.x=e.clientX;down.ny=l.insertBefore(el('i','ny'),l.querySelector('.p'));l.classList.remove('new');l.classList.add('dr')}
   spor(down,e);const dx=down.dx=e.clientX-down.x,z=dx<0?'s':'i';if(down.z!==z){down.z=z;down.ny.textContent=NAME[z];down.ny.classList.toggle('v',dx<0)}
   l.classList.toggle('klar',Math.abs(dx)>=LANG);l.style.setProperty('--dx',dx+'px')});
-const up=e=>{if(!down||e.pointerId!==down.pid)return;const d=down,l=d.l;down=null;if(!dragging)return;dragging=null;mute=true;setTimeout(()=>mute=false,50);
+const up=e=>{if(!down){if(mute)setTimeout(()=>mute=false,50);return}if(e.pointerId!==down.pid)return;const d=down,l=d.l;down=null;slippHold(l);if(!dragging)return;dragging=null;mute=true;setTimeout(()=>mute=false,50);
   const z=e.clientX<d.x?'s':'i',x=R.get(cur)?.items[d.id],før=x?.o,dx=d.dx||0;
   if(x&&før!=='x'&&slapp(d,e,LANG)&&før!==z){ls.set('sveipt','1');assign([d.id],z);const n=document.querySelector(`#its [data-i="${d.id}"]`);if(!n)return;n.classList.remove('new');if(rolig())return;
     // den nye fargen fortsetter inn fra der fingeren slapp, og teksten glir hjem
@@ -288,7 +293,8 @@ document.addEventListener('click',e=>{const f=forst;if(!f||!e.detail||mute)retur
   e.preventDefault();e.stopPropagation();ls.set('dobbel','1');const x=R.get(cur)?.items[f.id];if(!x||x.o==='x')return;if(x.o==='f'){act=null;draw()}else assign([f.id],'f')},true);
 const give=z=>{const x=turn(items(R.get(cur)));if(x)assign([x.id],z)};
 $('to').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)give(b.dataset.z)});
-$('ndel').onclick=()=>{const c=cur,x=turn(items(R.get(c)));assign([x.id],'x');toast(`${x.n} er fjernet`,()=>patch(c,{items:{[x.id]:{o:x.o,a:!!x.a}}}))};
+const fjernVare=id=>{const c=cur,x=R.get(c)?.items[id];if(!x||x.o==='x')return;assign([id],'x');toast(`${x.n} er fjernet`,()=>patch(c,{items:{[id]:{o:x.o,a:!!x.a}}}))};
+$('ndel').onclick=()=>fjernVare(turn(items(R.get(cur))).id);
 $('nedit').onclick=()=>editItem(turn(items(R.get(cur))).id);
 const angre=()=>{const w=undo.pop();if(!w)return;$('toast').hidden=true;const k=Object.keys(w);act=k.length===1?k[0]:null;patch(cur,{items:w})};
 addEventListener('keydown',e=>{if(!cur||$('dlg').open||e.altKey||e.repeat||e.target.matches?.('input,textarea'))return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();angre()}return}if('sfi'.includes(k)&&k.length===1)give(k)});
