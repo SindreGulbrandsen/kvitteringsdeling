@@ -29,7 +29,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 #debt{font-size:18px;line-height:1.6}#debt.even{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
 #sum{font-size:64px;letter-spacing:-.04em;margin:6px 0 8px -3px}#sum small{font-size:.4em;color:var(--dim);letter-spacing:-.02em}
 #dnote{margin:6px 0 0;color:var(--dim);font-size:15px}#settle{margin-top:18px}
-#vipps{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:10px 18px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+#vipps,.vl{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:10px 18px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
 #home .q{background:var(--paper)}
 #krav>div{background:var(--paper);border-radius:16px;padding:16px;margin-top:16px}#krav b{display:block}#krav p{margin:2px 0 0;font-size:15px;color:var(--dim)}#krav .row{margin-top:12px}#krav .q{background:var(--soft)}
 #drop{background:var(--paper);border-radius:16px;padding:16px 16px 8px;outline:2px solid transparent}#drop.over{outline-color:var(--acc)}
@@ -201,10 +201,12 @@ function drawHome(){
 function tegnKrav(ks){
   const ut=[],dag=t=>new Date(t).toLocaleDateString('nb-NO',{day:'numeric',month:'long'}),kn=(t,c,f)=>{const b=el('button',c,t);b.onclick=f;return b};
   const kort=(tittel,tekst,...k)=>{const d=el('div'),r=el('div','row');d.append(el('b','',tittel));if(tekst)d.append(el('p','',tekst));r.append(...k);d.append(r);ut.push(d)};
+  // kravet venter allerede i Vipps, så det skal godkjennes der og ikke betales en gang til
+  const vl=(b,cr)=>{const a=el('a','vl','Betal i Vipps');a.href='vipps://';a.onclick=()=>{const t=numv(Math.abs(b)),h=`Godkjenn kravet fra ${NAME[cr]} i Vipps.`;toast(h);navigator.clipboard?.writeText(t).then(()=>toast(`${h} ${t} er kopiert.`),()=>{})};return a};
   const s=sporsmal();if(s){const cr=s.b>0?'s':'i',de=other[cr],v=kr(Math.abs(s.b)),jeg=me===de;
     kort(jeg?`Betalte du ${v} kr til ${NAME[cr]}?`:`Sendte du kravet på ${v} kr til ${NAME[de]}?`,jeg?'':'Da husker appen det til det er betalt.',kn(jeg?'Ja, betalt':'Ja, sendt','',()=>{ls.del('spor');jeg?betalt(s.ids):sendt(s)}),kn('Nei','q',()=>{ls.del('spor');draw()}))}
   for(const k of ks){const cr=k.b>0?'s':'i',de=other[cr],v=kr(Math.abs(k.b)),jeg=me===de,na=netto(k.ids),uf=k.ids.some(i=>tot(R.get(i)).n);
-    kort(jeg?`${NAME[cr]} har bedt om ${v} kr`:`Bedt ${NAME[de]} om ${v} kr`,`${dag(k.t)}, ${k.ids.length} ${k.ids.length===1?'kvittering':'kvitteringer'}.${na!==k.b||uf?` Kvitteringene er endret siden. Nå ville det blitt ${kr(Math.abs(na))} kr${na*k.b<0?' den andre veien':''}.`:''}`,kn(jeg?'Jeg har betalt':'Betalt','',()=>betalt(k.ids)),kn('Fjern kravet','t',()=>endre(k.ids,()=>({krav:null}),'Kravet er fjernet. Husk å trekke det i Vipps også.')))}
+    kort(jeg?`${NAME[cr]} har bedt om ${v} kr`:`Bedt ${NAME[de]} om ${v} kr`,`${dag(k.t)}, ${k.ids.length} ${k.ids.length===1?'kvittering':'kvitteringer'}.${na!==k.b||uf?` Kvitteringene er endret siden. Nå ville det blitt ${kr(Math.abs(na))} kr${na*k.b<0?' den andre veien':''}.`:''}`,...(jeg?[vl(k.b,cr)]:[]),kn(jeg?'Jeg har betalt':'Betalt',jeg?'q':'',()=>betalt(k.ids)),kn('Fjern kravet','t',()=>endre(k.ids,()=>({krav:null}),'Kravet er fjernet. Husk å trekke det i Vipps også.')))}
   $('krav').replaceChildren(...ut)}
 /* spørsmålet lagres, siden appen kan bli lukket mens Vipps er åpen */
 function sporsmal(){let s;try{s=JSON.parse(ls.get('spor')||'null')}catch{}if(!s||!Array.isArray(s.ids)||!Number.isFinite(s.b))return null;if(s.ids.length&&s.ids.every(i=>R.has(i)&&!R.get(i).settled&&!kravAv(R.get(i))))return s;return null}
