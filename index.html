@@ -102,7 +102,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var
 /* under sveip ligger raden og den nye fargen kant i kant, og begge følger fingeren */
 #its li.dr{overflow:hidden}#its .p,#its li.dr::before,#its li.dr::after{transform:translateX(var(--dx,0px))}#its li.dr .p{transition:none;will-change:transform}
 #its li>.ny{display:flex;align-items:center;justify-content:flex-end;padding:0 12px;background:var(--i);color:var(--on);font-style:normal;font-size:14px;font-weight:600;opacity:.6;transform:translateX(calc(var(--dx,0px) - 100% - 8px));transition:opacity .12s;will-change:transform}#its li>.ny.v{justify-content:flex-start;background:var(--s);transform:translateX(calc(var(--dx,0px) + 100% + 8px))}
-#its li>.hold{background:#b3261e;transform-origin:left;animation:hold .55s linear .15s both}@keyframes hold{from{transform:scaleX(0)}}#its li.holdes .p{color:#fff}#its li.klar>.ny{opacity:1}#its li.myk .p,#its li.myk::before,#its li.myk::after,#its li.myk>.ny{transition:transform .28s var(--out)}
+#its li>.hold{background:#b3261e;transform-origin:left;animation:hold .75s linear .25s both}@keyframes hold{from{transform:scaleX(0)}}#its li.holdes .p{color:#fff}#its li.klar>.ny{opacity:1}#its li.myk .p,#its li.myk::before,#its li.myk::after,#its li.myk>.ny{transition:transform .28s var(--out)}
 #its li.on .p{font-weight:700}#its li.on::after{content:"";position:absolute;inset:3px 8px;border:2px solid var(--ink);border-radius:9px;pointer-events:none}
 #foot{padding-top:12px}#foot dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}#foot dt,#foot dd{margin:0}#foot dd{text-align:right}#foot .tot{font-weight:700;font-size:18px;padding-top:6px}
 #iadd{margin:10px 0 0 -10px}#opp{margin-top:20px;font-size:15px;color:var(--dim)}#opp p{margin:0 0 10px}#opp .q{background:var(--paper)}#rdel{display:block;margin:20px auto 0;color:var(--bad)}
@@ -251,10 +251,10 @@ function assign(ids,z){
   patch(cur,{items:now})}
 
 /* sveip: streken følger fingeren. Venstre er Sindre, høyre er Ida, som på knappene. */
-let down=null,mute=false;const LANG=72,HOLD=700;
+let down=null,mute=false;const LANG=72,HOLD=1000;
 $('its').addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(!l||e.button||down||e.pointerType==='touch'&&(e.clientX<24||e.clientX>innerWidth-24))return;mute=false;const d=down={l,id:l.dataset.i,x:e.clientX,y:e.clientY,pid:e.pointerId};
   // hold inne for å fjerne. Raden fylles mens du holder, og slipper eller flytter du fingeren, skjer det ingenting.
-  l.insertBefore(el('i','hold'),l.querySelector('.p'));setTimeout(()=>{if(down===d&&!dragging&&l.isConnected)l.classList.add('holdes')},350);
+  l.insertBefore(el('i','hold'),l.querySelector('.p'));setTimeout(()=>{if(down===d&&!dragging&&l.isConnected)l.classList.add('holdes')},500);
   setTimeout(()=>{if(down!==d||dragging||!l.isConnected)return;slippHold(l);down=null;mute=true;forst=null;navigator.vibrate?.(15);fjernVare(d.id)},HOLD)});
 const slippHold=l=>{l.classList.remove('holdes');l.querySelector('.hold')?.remove()};
 $('its').addEventListener('contextmenu',e=>e.preventDefault());
