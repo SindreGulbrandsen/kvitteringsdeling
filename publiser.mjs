@@ -1,5 +1,5 @@
 // Publiserer siden til Firebase Hosting (Google Cloud). Kjør: node publiser.mjs
-// Bruker innloggingen i gcloud. Bare filene i FILER lastes opp, aldri kvitteringer eller annet i mappen.
+// Skjer av seg selv når noe legges i main (.github/workflows/publiser.yml). Ellers brukes innloggingen i gcloud. Bare filene i FILER lastes opp, aldri kvitteringer eller annet i mappen.
 import {execSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -9,7 +9,7 @@ const PROSJEKT='kvitteringsdeling', SITE=process.env.SITE||PROSJEKT;
 const FILER=['index.html','sw.js','manifest.json','pdf.min.js','pdf.worker.min.js','icon-180.png','icon-192.png','icon-512.png',
   'ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-simd-lstm.wasm.js','ocr/nor.traineddata.gz','ocr/LICENSE','qr/jsqr.min.js','qr/LICENSE'];
 const API='https://firebasehosting.googleapis.com/v1beta1/';
-const token=execSync('gcloud auth print-access-token',{encoding:'utf8'}).trim();
+const token=process.env.TOKEN||execSync('gcloud auth print-access-token',{encoding:'utf8'}).trim();
 const auth={authorization:'Bearer '+token,'x-goog-user-project':PROSJEKT};
 
 async function kall(url,metode,kropp){

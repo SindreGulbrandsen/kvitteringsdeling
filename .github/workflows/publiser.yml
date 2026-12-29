@@ -1,0 +1,32 @@
+# Publiserer siden når noe legges i main. Ingen nøkler er lagret: Google godtar bare dette repoet og denne grenen (se oppsett.sh).
+name: Publiser
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: publiser
+  cancel-in-progress: false
+jobs:
+  publiser:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/605439414652/locations/global/workloadIdentityPools/github/providers/kvitteringsdeling
+          service_account: publiser@kvitteringsdeling.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          create_credentials_file: false
+      - run: node publiser.mjs
+        env:
+          TOKEN: ${{ steps.google.outputs.access_token }}
