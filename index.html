@@ -234,6 +234,7 @@ const kjede=s=>{const n=String(s||'').trim();return KJEDER.find(([x])=>x.test(n)
 const KAT={kjott:'Kjøtt og fisk',meieri:'Meieri og egg',frukt:'Frukt og grønt',brod:'Brød og bakst',middag:'Middag og tørrvarer',drikke:'Drikke',snacks:'Snacks og godteri',hus:'Husholdning',hygiene:'Hygiene og helse',annet:'Annet'};
 // første treff gjelder, så sammensatte ord som «potetgull» og «eplejuice» står før «potet» og «eple». Mellomrom er ordgrense.
 const KATORD=[
+['brod',/håndverker|kneipp|grislet/],['kjott',/jubelsal| skink |ostegrill|kjøttbolle|kyllingboll| burger (?!br)/],['middag',/ oliv o|guacam| chia|(lønne| )sirup|kardemomme|dolmio|syltet/],['hus',/bakeark/],['drikke',/sunniva/],['snacks',/skumgel/],['meieri',/ melange/],
 ['kjott',/leverpos|fiskekak|fiskegrat|fiskepud|tunfisk|hamburger(?!br)|kjøttkak|medister|pulled|chicken|grillben|fiskeburg|kyllingburg|spareribs|nakkek|flintstek|stek /],['brod',/sjokoladekak|kanelbol|hvitløksbag|burgerbrød|bolle|bolla/],['frukt',/sukkerert|vannmel|reddik|nektarin/],['middag',/fjordland|linser (?!ko)|linse(?!v)|hvitløkspul|løkpulver|vaffelr|potetmos|pepperkv|m sli|majs|lapskaus|bolognese|ris(?=.*basm)/],['hus',/kaffefil|poser |tøymyk|avløp|tannpirk|glødelamp| led |plastboks|lunsjboks/],['snacks',/potetskr|sjokoros|tyrkisk|pringles|dorito|bixit| hobby |mandelst|non stop|bamsem|maarud| kims |sørlandsch| polly |hvit dame|sjokoladest|new energy|crispo|bugg|dent |twist|gullbrød|krokan|cheez|mentos| tic tac|skumbanan|surisar|sour/],['drikke',/ bris |isklar|ice coff|fun light|munkholm|clausth|solbærtod|lerum husk|zeroh|vitamin well|pepsi|proviva/],['hygiene',/munnsky|truseinn|leppepom|lypsyl|bepanthen|antibac/],['meieri',/litago|sjokolademelk|sjoko melk|frokostegg|gårdsegg/],
 ['annet',/ (snus|sigarett|tobakk|gavekort|general|skruf|marlboro|blomst|bukett|tulipan|rosebukett|hundef|kattef|hundemat|kattemat|whiskas|pedigree|mjau)|kattesand|kattemat|hundemat|avis |magasin/],
 ['hygiene',/sh?ampoo?|balsam (?!ico)|tannkrem|tannb|tannvann|tanntr|colgate|zendium|solidox|deodorant| deo |deostift|(hånd|dusj|flytende)såpe| såpe|dusj|body|lotion|krem(?=.*(hånd|sol|ansikt|fot))|(hånd|sol|ansikts?|fot)krem|barber|gillette|bleie|libero|pampers|våtserv|tampon| bind |always|libresse| ob |bomull|q tips|plaster|paracet|ibux|ibuprof|paracetamol|nesespray|vitamin|omega 3|tran |multivit|kondom|sminke|mascara|hårspray|hårstrikk|hårfarge|nivea|lano |dove |linser|linsevæske/],
@@ -246,7 +247,7 @@ const KATORD=[
 ['kjott',/kjøtt|karbonade|kylling|kyl |kalkun|høns|svin|okse|storfe|lam|bacon|skinke|pølse|wiener|grill?pøl|kjøttk|kjøttd|burger|biff|entrec|ytrefil|indrefil|filet|kotelett|ribbe|pinnekj|koteletter|salami|spekem|spek|fenalår|servelat|leverpos|postei|pålegg|chorizo|pepperoni|prosciutto|laks|ørret|torsk|sei |seif|hyse|fisk|reker|reke |scampi|krabbe|makrell|sild|tunfisk|sushi|kaviar|blåskjell|prior|gilde|stange|nugget|medister|falukorv|and |andebr|elg|rein/],
 ['frukt',/eple|pære|banan|appelsin|klementin|mandarin|clementin|sitron|lime|grape|drue|melon|mango|ananas|kiwi|avokado|avocado|plomme|fersken|nektarin|aprikos|granate|fiken|daddel|dadler|bær|jordb|bringe|tomat|agurk|paprika|salat|ruccola|rucola|isberg|hjertesal|spinat|brokkoli|broccoli|blomkål|kål|gulrot|gulrøt|løk|purre|potet|mandelpot|søtpot|sopp|champ|sjampinj|squash|aubergine|mais|erter|sukkerert|asparges|selleri|ingefær|chili|persille|basilikum|koriander|dill|timian|rosmarin|urter|gressl|reddik|rødbet|kålrot|pastinakk|grønnsak|wok|frukt|spirer|edamame|bønnesp/],
 ['hygiene',/såpe|krem /],['drikke',/vin /]];
-const gjettet=new Map,gjett=n=>{let k=gjettet.get(n);if(!k){const t=' '+key(n)+' ';gjettet.set(n,k=KATORD.find(([,x])=>x.test(t))?.[0]||'annet')}return k};
+const gjettet=new Map,gjett=n=>{let k=gjettet.get(n);if(!k){const t=' '+key(String(n).replace(/änglamark/i,'').replace(/ä/gi,'æ').replace(/ö/gi,'ø'))+' ';gjettet.set(n,k=KATORD.find(([,x])=>x.test(t))?.[0]||'annet')}return k};
 function laert(){const m=new Map;for(const r of R.values())for(const x of Object.values(r.items))if(x&&Object.hasOwn(KAT,x.c||'')){const k=key(x.n),y=m.get(k);if(!y||(x.ct||0)>y.t)m.set(k,{c:x.c,t:x.ct||0})}return n=>m.get(key(n))?.c||gjett(n)}
 let katFor='a';
 function velgKat({x,id,r},naa){const d=$('dkat'),[lukk,aapne]=d.querySelectorAll('.row button');$('dkh').textContent=x.n;d.querySelector('p').textContent='Gjelder alle varer med dette navnet, også senere og på begge telefonene.';
@@ -284,8 +285,10 @@ const MAAL={kg:['kg',1000],hg:['kg',100],g:['kg',1],gr:['kg',1],l:['l',1000],dl:
 const STR=/(?:(\d+)\s*x\s*)?(\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|dl|cl|ml|l|stk|pk|rl)(?![a-zæøå])/gi;
 // størrelsen i navnet, i gram, milliliter eller antall. Vekt og volum går foran antall.
 function maal(n){let ut=null;for(const m of String(n).matchAll(STR)){const [u,f]=MAAL[m[3].toLowerCase()],v=Math.round((+m[1]||1)*parseFloat(m[2].replace(',','.'))*f);if(v>0&&(!ut||ut.u==='stk'&&u!=='stk'))ut={v,u,los:u==='kg'&&/[.,]\d{3}$/.test(m[2])}}return ut}
-const FYLL=new Set('stk pk rl kg ca m med og i av x pr'.split(' ')),KORT={u:'uten',kyl:'kylling',kyll:'kylling'};
-const ordI=n=>{const o=key(String(n).replace(STR,' ')).split(' ').filter(x=>x&&!FYLL.has(x)).map(x=>KORT[x]||x);return o.length?[...new Set(o)]:[key(n)]};
+const FYLL=new Set('stk pk rl kg ca m med og i av x pr'.split(' ')),KORT={gril:'grilstad',u:'uten',kyl:'kylling',kyll:'kylling'};
+// butikkenes egne merker teller ikke når varer sammenlignes, for ingen andre har dem
+const EGNE=new Set('coop xtra first price folkets eldorado rema anglamark unil prima smak vilje'.split(' ')),utenM=o=>{const x=o.filter(y=>!EGNE.has(y));return x.length?x:o},merkeI=o=>o.filter(y=>EGNE.has(y)).join(' ');
+const ordI=n=>{const o=key(String(n).replace(STR,' ').replace(/ä/gi,'a').replace(/ö/gi,'ø').replace(/ü/gi,'u').replace(/é/gi,'e').replace(/s\.m\./i,'santa maria ').replace(/(\d+)(?:[.,](\d+))?\s*%/g,' p$1$2 ').replace(/gl\.? ?fri/i,'glutenfri')).split(' ').filter(x=>x&&!FYLL.has(x)).map(x=>KORT[x]||x);return o.length?[...new Set(o)]:[key(n)]};
 const lest=new Map,lestNavn=n=>{let y=lest.get(n);if(!y)lest.set(n,y={ord:ordI(n),m:maal(n)});return y}; // samme navn går igjen, så det leses bare én gang
 const maalT=m=>!m?'':m.los?'løsvekt':m.u==='stk'?m.v+' stk':m.v>=1000?String(m.v/1000).replace('.',',')+' '+m.u:m.v+(m.u==='kg'?' g':' ml');
 // ett kjøp: vanlig pris per stykk uten pant (pris), det som ble betalt (bet), og pris per kilo, liter eller stykk (per)
@@ -309,14 +312,14 @@ function billigst(o){const e=o.siste;if(e.length<2)return{};let f;
   if(!f)return{uviss:true};const v=[...e].sort((a,b)=>f(a)-f(b));return Math.round(f(v[0]))===Math.round(f(v[1]))&&Math.round(f(v[0]))===Math.round(f(v.at(-1)))?{likt:true}:{vinner:v.filter(y=>Math.round(f(y))===Math.round(f(v[0]))).map(y=>y.kj)}}
 const naer=(a,b)=>{if(a===b)return true;const[k,l]=a.length<b.length?[a,b]:[b,a];if(k.length>=3&&l.startsWith(k)&&/[a-zæøå]/.test(k)||k.length>=4&&l.endsWith(k))return true;if(k.length<5||l.length-k.length>1)return false;
   let i=0;while(i<k.length&&k[i]===l[i])i++;return k.length===l.length?k.slice(i+1)===l.slice(i+1):k.slice(i)===l.slice(i+1)};
-const likhet=(a,b)=>a.join('')===b.join('')?1:(a.filter(x=>b.some(y=>naer(x,y))).length/a.length+b.filter(x=>a.some(y=>naer(x,y))).length/b.length)/2;
+const likhet=(a,b)=>{const eget=!merkeI(a)!==!merkeI(b);a=utenM(a);b=utenM(b);if(Math.min(a.length,b.length)<2&&a.length!==b.length&&a.join('')!==b.join('')&&(eget||!a.some(x=>b.some(y=>naer(x,y)&&Math.min(x.length,y.length)/Math.max(x.length,y.length)>=.6))))return 0;return a.join('')===b.join('')?1:(a.filter(x=>b.some(y=>naer(x,y))).length/a.length+b.filter(x=>a.some(y=>naer(x,y))).length/b.length)/2};
 /* spør bare om par fra ulike kjeder. Samme kjede skriver samme vare likt, så to navn der er to varer. */
 function sporPar({l,svar,g,rot}){const kat=laert(),e=[...g].map(([k,v])=>({k,y:v[0],n:v.length,kj:new Set(v.map(y=>y.kj)),c:kat(v[0].x.n)})),ix=new Map,ut=[],nei=new Set;
   for(const s of svar.values())if(s.v==='n'&&g.has(s.a)&&g.has(s.b))nei.add(parId(rot(s.a),rot(s.b)));
   const kj=new Map(l.map(o=>[o.k,new Set(o.siste.map(y=>y.kj))]));
-  e.forEach((a,i)=>{const sett=new Set;for(const o of a.y.ord)for(const t of [o.slice(0,3),'$'+o.slice(-4)]){for(const j of ix.get(t)||[])sett.add(j);(ix.get(t)||ix.set(t,[]).get(t)).push(i)}
-    for(const j of sett){const b=e[j],ra=rot(a.k),rb=rot(b.k);if(ra===rb||a.c!==b.c||nei.has(parId(ra,rb))||svar.has(parId(a.k,b.k))||[...kj.get(ra)].some(x=>kj.get(rb).has(x)))continue;const p=a.y.m,q=b.y.m;if(p&&q&&(p.los||q.los?p.los!==q.los:p.u!==q.u||p.v!==q.v))continue;
-      const s=likhet(a.y.ord,b.y.ord);if(s>=.7)ut.push({a:a.y,b:b.y,s:s+Math.min(a.n+b.n,20)/1000})}});return ut.sort((x,y)=>y.s-x.s)}
+  e.forEach((a,i)=>{const sett=new Set;for(const o of utenM(a.y.ord))for(const t of [o.slice(0,3),'$'+o.slice(-4)]){for(const j of ix.get(t)||[])sett.add(j);(ix.get(t)||ix.set(t,[]).get(t)).push(i)}
+    for(const j of sett){const b=e[j],ra=rot(a.k),rb=rot(b.k);if(ra===rb||a.c!==b.c||nei.has(parId(ra,rb))||svar.has(parId(a.k,b.k))||[...kj.get(ra)].some(x=>kj.get(rb).has(x)))continue;const p=a.y.m,q=b.y.m;if(p&&q&&(p.los!==q.los||p.u!==q.u))continue;const ulik=p&&q&&!p.los&&p.v!==q.v;if(ulik&&Math.max(p.v,q.v)>2*Math.min(p.v,q.v))continue;
+      const s=likhet(a.y.ord,b.y.ord);if(s>=(ulik?.8:.7))ut.push({a:a.y,b:b.y,s:s+Math.min(a.n+b.n,20)/1000})}});return ut.sort((x,y)=>y.s-x.s)}
 // svaret legges på nyeste kjøp av begge, så det tåler at én kvittering slettes
 function svarP(par,v,t){const for_=[],na=Date.now();for(const [a,b] of par)for(const [y,k] of a.k===b.k?[[a,b.k]]:[[a,b.k],[b,a.k]]){const x=R.get(y.id)?.items[y.x.id];if(!x)continue;for_.push([y.id,{items:{[y.x.id]:{lk:{[k]:x.lk?.[k]??null}}}}]);patch(y.id,{items:{[y.x.id]:{lk:{[k]:{v,t:na}}}}})}
   if(for_.length)toast(t,()=>for_.forEach(([i,p])=>patch(i,p)))}
@@ -340,8 +343,8 @@ function slaaSammen(o){const d=$('dsla'),i=d.querySelector('input'),u=d.querySel
   const tegn=()=>{const P=produkter(),q=key(i.value);u.replaceChildren(...P.l.filter(x=>!x.navn.includes(o.navn[0])&&treffP(x,q)).map(x=>({x,s:likhet(o.kjop[0].ord,x.kjop[0].ord)})).sort((a,b)=>b.s-a.s||b.x.kjop.length-a.x.kjop.length).slice(0,40).map(({x})=>{const li=el('li'),b=el('button','',x.n);b.append(el('small','',x.siste.map(y=>`${y.kj} ${hovedT(y)}`).join(', ')));b.onclick=()=>{d.close();aapenP=o.navn[0];svarP([[o.kjop[0],x.kjop[0]]],'m','Varene er slått sammen')};li.append(b);return li}))};
   i.oninput=tegn;tegn();d.querySelector('.row button').onclick=()=>d.close();d.showModal()}
 function drawPri(){$('home').hidden=$('rec').hidden=true;const P=produkter(),q=key($('psok').value),sp=q?[]:sporPar(P),b=$('psp');b.hidden=!sp.length;
-  if(sp.length){const {a,b:c}=sp[0],vet=a.m&&c.m,kn=(t,k,v,m)=>{const x=el('button',k,t);x.onclick=()=>svarP([[a,c]],v,m);return x},r=el('div','row'),rad=y=>{const d=el('div','pk');d.append(el('span','',y.x.n),el('span','num',hovedT(y)),el('small','',`${y.kj}, ${dagT(y.r.date)}`),el('small','num',y.m?maalT(y.m):'ukjent størrelse'));return d};
-    r.append(kn(vet?'Ja':'Ja, samme størrelse','','j','Husket som samme vare'),...(vet?[]:[kn('Ja, annen størrelse','q','m','Husket som samme vare')]),kn('Nei','q','n','Husket som ulike varer'));b.replaceChildren(el('h2','','Er dette samme vare?'),rad(a),rad(c),r,...(sp.length>1?[el('p','mnote',`${sp.length-1} spørsmål til.`)]:[]))}
+  if(sp.length){const {a,b:c}=sp[0],vet=a.m&&c.m,ulik=vet&&!a.m.los&&a.m.v!==c.m.v,kn=(t,k,v,m)=>{const x=el('button',k,t);x.onclick=()=>svarP([[a,c]],v,m);return x},r=el('div','row'),rad=y=>{const d=el('div','pk');d.append(el('span','',y.x.n),el('span','num',hovedT(y)),el('small','',`${y.kj}, ${dagT(y.r.date)}`),el('small','num',y.m?maalT(y.m):'ukjent størrelse'));return d};
+    r.append(kn(vet?'Ja':'Ja, samme størrelse','',ulik?'m':'j','Husket som samme vare'),...(vet?[]:[kn('Ja, annen størrelse','q','m','Husket som samme vare')]),kn('Nei','q','n','Husket som ulike varer'));b.replaceChildren(el('h2','',merkeI(a.ord)!==merkeI(c.ord)?'Kan disse sammenlignes?':'Er dette samme vare?'),rad(a),rad(c),...(ulik?[el('p','mnote','Størrelsen er ulik, så kiloprisen avgjør.'.replace('kiloprisen',a.per.u==='kg'?'kiloprisen':a.per.u==='l'?'literprisen':'stykkprisen'))]:[]),r,...(sp.length>1?[el('p','mnote',`${sp.length-1} spørsmål til.`)]:[]))}
   const l=P.l.filter(o=>treffP(o,q)).sort((a,b)=>b.kjop.length-a.kjop.length||a.n.localeCompare(b.n,'nb')),fl=l.filter(o=>o.siste.length>1),ig=l.filter(o=>o.siste.length<2&&o.kjop.length>1),en=l.filter(o=>o.kjop.length<2),fokus=$('plist').contains(document.activeElement)?document.activeElement.closest('details')?.dataset.z:null;
   const del=(t,x)=>{if(!x.length)return[];const k=el('div','mk rader');k.append(...x.slice(0,60).map(o=>produktEl(o,P)));return[el('h2','',t),k]};
   $('plist').replaceChildren(...del('Kjøpt flere steder',fl),...del('Kjøpt flere ganger',ig),...(q||en.some(o=>aapenP&&o.navn.includes(aapenP))?del('Kjøpt én gang',en):[]));if(fokus)[...$('plist').querySelectorAll('details')].find(e=>e.dataset.z===fokus)?.querySelector('summary').focus({preventScroll:true});
@@ -359,7 +362,7 @@ function drawHome(){
   $('bpri').hidden=!teller().length;$('bpri').querySelector('small').textContent='Sammenlign priser fra kvitteringene';
   const all=[...R].sort((x,y)=>String(y[1].date).localeCompare(String(x[1].date))||y[1].created-x[1].created),li=([id,r])=>{
     const t=tot(r),f=ferdig(r),l=el('li'),bt=el('button'),o=owed(r);
-    bt.append(el('span','',r.store||'Kvittering'),el('span','num',kr(t.all)),el('small','',`${dato(r.date)}, betalt av ${NAME[r.payer]}${kravAv(r)?', krav sendt':''}`),el('small',f?'num':'todo',t.n?`${t.n} igjen`:!f?'Ingen varer':`${NAME[other[r.payer]]}: ${kr(o)}`));
+    bt.append(el('span','',r.store||'Kvittering'),el('span','num',kr(t.all)),el('small','',`${dato(r.date)}, betalt av ${NAME[r.payer]}${kravAv(r)?', krav sendt':''}${!r.demo&&r.total!=null&&items(r).length&&r.total!==t.all?'. Stemmer ikke med summen':''}`),el('small',f?'num':'todo',t.n?`${t.n} igjen`:!f?'Ingen varer':`${NAME[other[r.payer]]}: ${kr(o)}`));
     bt.onclick=()=>go(id);l.dataset.r=id;const bak=el('span','bak');if(r.settled||f)bak.innerHTML=`<svg class="ic" viewBox="0 0 24 24"><path d="${r.settled?'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3':'M5 13l4 4L19 7'}"/></svg>`;bak.append(el('span','',r.settled?'Hent tilbake':f?'Gjør opp':t.n?`${t.n} igjen`:'Ingen varer'));bak.setAttribute('aria-hidden','true');l.append(bak,bt);return l};
   const op=all.filter(x=>!x[1].settled),dn=all.filter(x=>x[1].settled);
   $('open').replaceChildren(...op.map(li));$('done').replaceChildren(...dn.map(li));$('old').hidden=!dn.length;$('oh').hidden=!op.length;$('empty').hidden=all.length>0;$('hs1').hidden=!!ls.get('sveipt-opp')||!op.some(([,r])=>!r.demo&&ferdig(r));$('hs2').hidden=!!ls.get('sveipt-hent');const bk=+ls.get('backup');$('bkd').textContent=bk?'Sist lagret '+new Date(bk).toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):'';
@@ -520,16 +523,24 @@ const SUM=/^((kjøpe|handle|total|slutt|ordre|vare|netto|brutto)?-?(sum|beløp)|
 const IKKEVARE=/trumf|bonus|utbytte|poeng|saldo|kundekort|medlems(nr|nummer|kort|kjøp|fordel)|bankaxept|mastercard|vipps|coopay|grunnlag|kvittering|\b(mva|org\.?\s?nr|bank(kort)?|kort|visa|amex|kredit|debet|debit|veksel|kontant|kontokort|spart|du sparte|opptjent|tjent|avrunding|øreavrunding|betaling|betalt|terminal|autorisasjon|ref)\b/i;
 function tolk(text){
   const L=text.split(/\r?\n/).map(l=>l.replace(/[−–]/g,'-').replace(/\t/g,'  ').trim()).filter(Boolean);let out=[],store='',date=null,total=null,name='',prev=null;
-  for(const l of L){if(!store&&l.length<60&&/\b(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|n[æa]rbutikken|matkroken)\b/i.test(l)&&!/www|@|trumf/i.test(l))store=l.replace(/\s{2,}.*$/,'').replace(/^(\d+|\S{1,3})\s+(?=(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|matkroken)\b)/i,'');
+  const trumf=/trumf.?bonus|kvitteringsnr/i.test(text),pant=[];let forstL=L.find(l=>/^[A-ZÆØÅ][a-zæøå]{2,}( [A-ZÆØÅ][a-zæøå]+)?$/.test(l))||'';
+  if(/^obs\s*[–-]/im.test(text))store=('Obs '+forstL).trim();
+  for(const l of L){if(!store&&l.length<60&&/\b(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|n[æa]rbutikken|matkroken)\b/i.test(l)&&!/www|@|trumf|en del av|\bSA$/i.test(l)&&!l.match(AMT))store=l.replace(/^.{0,8}?\s+(?=(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|matkroken)\b)/i,'').replace(/\s{2,}.*$/,'').replace(/^(\d+|\S{1,3})\s+(?=(kiwi|meny|spar|eurospar|joker|coop|extra|obs|rema|bunnpris|matkroken)\b)/i,'');
     let m;if(!date&&(m=l.match(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d\d|\d\d)\b/))&&+m[2]<=12&&+m[1]<=31)date=`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
     if(!date&&(m=l.match(/\b20\d\d-\d\d-\d\d\b/)))date=m[0];
     if(!date&&(m=l.match(/\b(\d{1,2})\.? ?(jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des)[a-z]*\.? (20\d\d)\b/i))&&+m[1]<=31)date=`${m[3]}-${String('janfebmaraprmaijunjulaugsepoktnovdes'.indexOf(m[2].toLowerCase())/3+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`}
-  for(let l of L){
+  for(let l of L){let c;
+    // Coop skriver prisen etter rabatt på varelinjen, og rabatten med prisen før i parentes på linjen under
+    if(c=l.match(/^rabatt:?\s*nok\s*([\d.,]+)\s*\([^)]*\bav\s*([\d.,]+)/i)){const d=parse(c[1]),f=parse(c[2]);if(prev&&d>0){if(prev.p===f)prev.p-=d;prev.ra=(prev.ra||0)+d}continue}
+    if(c=l.match(/^antall:?\s*(\d+)\s*stk/i)){if(prev)prev.qty=+c[1];continue}
+    // Trumf har antall eller vekt på egen linje under varen, uten pris
+    if(c=l.match(/^(\d+(?:[.,]\d+)?)\s*(stk|gram|g|kg)\.?(\s+[\dO]+\s*%)?$/i)){if(prev){const v=parseFloat(c[1].replace(',','.'));if(/stk/i.test(c[2]))prev.qty=Math.max(1,Math.round(v));else prev.kg=/^k/i.test(c[2])?v:v/1000}name='';if(prev)prev.lukket=true;continue}
+    l=l.replace(/\s{2,}(kvittering|elektronisk)(?=\s{2,}-?\d)/i,'');
     if(/\b\d{1,2}[.\/-]\d{1,2}[.\/-](20)?\d\d\b/.test(l)&&!/[a-zæøå]{3,}.*\d,\d\d$/i.test(l))continue;
     l=l.replace(/\s*(kr\.?|nok)(?=\s|$)/gi,' ').replace(/\s+(0|12|15|25)([,.]0+)?\s?%(?=\s+-?\d+[,.]\d\d(\s|$))/g,'  ').trim();
     const a=[...l.matchAll(AMT)],last=a.length?amt(a[a.length-1][0]):null;
     // summen kan stå øverst (som i appene) eller etter varene. Etter varene er resten betaling, bonus og mva.
-    if(SUM.test(l)&&!/rabatt|mva/i.test(l)){if(last!=null){total=last;if(out.length)break}name='';continue}
+    if(SUM.test(l)&&!/rabatt|mva|bonus/i.test(l)){if(last!=null){total=last;if(out.length)break}name='';continue}
     if(last>0&&out.length>1&&last===out.reduce((a,x)=>a+x.p,0)){total=last;break}
     if(/^(del|sub)[ -]?(sum|total)/i.test(l))continue;
     // "2 x 21,90  43,80" eller "0,452 kg x 39,90  18,03"
@@ -537,16 +548,19 @@ function tolk(text){
     if(q&&!/[a-zæøå]{3,}/i.test(l.replace(/stk|kg/gi,''))){const kg=/kg/i.test(l)||/[,.]/.test(q[1]),n=kg?1:+q[1],rest=[...l.slice(q[0].length).matchAll(AMT)].map(x=>amt(x[0]));if(!rest.length)continue;
       const sum=rest.length>1?rest[rest.length-1]:Math.round(rest[0]*parseFloat(q[1].replace(',','.')));
       if(name){prev={name,qty:n,p:sum};out.push(prev);name=''}else if(prev)prev.qty=n;if(prev&&kg&&/kg/i.test(q[0]))prev.kg=parseFloat(q[1].replace(',','.'));continue}
-    if(last==null){name=/[a-zæøå]{2}/i.test(l)&&l.length<60?l:'';continue}
-    let nm=l.slice(0,a[0].index).replace(/[\s.:;*-]+$/,'').trim();
+    if(last==null){if(trumf&&prev&&!prev.lukket&&/[a-zæøå]{2}/i.test(l)&&l.length<40){prev.name+=' '+l;continue}name=/[a-zæøå]{2}/i.test(l)&&l.length<60?l:'';continue}
+    let nm=l.slice(0,a[trumf?a.length-1:0].index).replace(/[\s.:;*-]+$/,'').trim();
     if(/rabatt|kupong|avslag|tilbud|spart|medlemspris/i.test(nm||name)&&(last<0||/rabatt|kupong|avslag/i.test(nm||name))){const d=-Math.abs(last);if(prev&&!/total|handel|hele/i.test(nm)&&prev.p+d>=0){prev.p+=d;prev.ra=(prev.ra||0)-d}else out.push({name:nm||'Rabatt',qty:1,p:d});name='';continue}
     if(IKKEVARE.test(nm||name)){name='';continue}
+    if(trumf&&/^(\+|tast)?\s*pant\b/i.test(nm)&&last>0){pant.push(last);prev=null;continue}
     if(/^(\+|tast)?\s*pant\b/i.test(nm)&&last>0&&prev){prev.p+=last;prev.pa=(prev.pa||0)+last;continue}
     if(!nm)nm=name;name='';if(!/[a-zæøå]{2}/i.test(nm))continue;
     let n=1,m;if(m=nm.match(/^(\d{1,2})\s*(?:x|stk)\s+(.+)/i)){n=+m[1];nm=m[2]}else if(m=nm.match(/^(.+?)(?:\s{2,}|\s+x\s?)(\d{1,2})(?:\s*(?:x|stk))?$/i)){n=+m[2];nm=m[1]}
     prev={name:nm.replace(/\s{2,}/g,' ').trim(),qty:n,p:last};out.push(prev)}
+  // hos Trumf står ikke panten ved flasken. Er det bare én drikke, hører den til der, ellers får den egen linje.
+  if(pant.length){const d=out.filter(x=>gjett(x.name)==='drikke'),sum=pant.reduce((a,x)=>a+x,0);if(d.length===1){d[0].p+=sum;d[0].pa=sum}else out.push({name:'Pant',qty:1,p:sum})}
   if(total!=null&&out.length>1)out=out.filter(x=>x.p!==total);
-  return{store:store||'Kvittering',date,total:total==null?null:total/100,items:out.map(x=>({name:x.name,qty:x.qty,price:x.p/100,ra:x.ra,pa:x.pa,kg:x.kg}))}}
+  return{store:store||'Kvittering',date,total:total==null?null:total/100,items:out.map(x=>({name:x.name.slice(0,90),qty:x.qty,price:x.p/100,ra:x.ra,pa:x.pa,kg:x.kg}))}}
 const stat=t=>{$('stat').textContent=t};
 function read(text){const d=tolk(text);if(!d.items.length){$('txt').value=text.trim();$('tbox').hidden=false;stat('Fant ingen varer med pris. Teksten fra filen ligger over. Rett den og prøv igjen, eller skriv inn varene selv.');return}
   stat('');$('txt').value='';$('tbox').hidden=true;return add(d)}
@@ -569,7 +583,7 @@ async function bilde(f){const u=p=>new URL('ocr/'+p,document.baseURI).href;stat(
   const w=await Tesseract.createWorker('nor',1,{workerPath:u('worker.min.js'),corePath:u('tesseract-core-simd-lstm.wasm.js'),langPath:u('').replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',errorHandler(){},logger:m=>{if(m.status==='recognizing text')stat(`Leser bildet … ${Math.round(m.progress*100)} %`)}});
   try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return(await w.recognize(c,{rotateAuto:true})).data.text}finally{w.terminate()}}
 // vanlige lesefeil: "43, 80" og "4O,5O" i prisen sist på linjen, og "2509" for "250g" i navnet
-const ocrRett=t=>t.split('\n').map(l=>l.replace(/^[^\wæøåÆØÅ(+-]+/,'').replace(/(?<=[a-zæøå] +)(\d{2}[05])(9|6)(?= |$)/gi,(a,n,x)=>n+(x==='9'?'g':'G')).replace(/[^\wæøåÆØÅ%)]+$/,'').replace(/([\dOoIl|]{1,4}) ?[,.] ?([\dOoIl|]{2})$/,(a,k,o)=>/\d/.test(a)?(k+','+o).replace(/[Oo]/g,'0').replace(/[Il|]/g,'1'):a)).join('\n');
+const ocrRett=t=>t.split('\n').map(l=>l.replace(/(\d)m[i1|](?= |$)/g,'$1ml').replace(/(\d,\d)9%/g,'$1%').replace(/( \d,\d)1(?= +[a-zæøå])/g,'$1l').replace(/(^| )(\d{1,3})9(?= [a-zæøå])/g,'$1$2g').replace(/^[^\wæøåÆØÅ(+-]+/,'').replace(/(?<=[a-zæøå] +)(\d{2}[05])(9|6)(?= |$)/gi,(a,n,x)=>n+(x==='9'?'g':'G')).replace(/[^\wæøåÆØÅ%)]+$/,'').replace(/([\dOoIl|]{1,4}) ?[,.] ?([\dOoIl|]{2})$/,(a,k,o)=>/\d/.test(a)?(k+','+o).replace(/[Oo]/g,'0').replace(/[Il|]/g,'1'):a)).join('\n');
 async function files(fs){fs=[...fs];if(!fs.length||$('bfile').disabled)return;busy(true);stat('Leser filen …');
   try{for(const f of fs){let t='';
     if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)||(await f.slice(0,5).text())==='%PDF-'){t=await pdf(f);if(t.replace(/\s/g,'').length<20){stat('PDF-en er et bilde uten lesbar tekst. Lim inn teksten, eller skriv inn varene selv.');continue}}
