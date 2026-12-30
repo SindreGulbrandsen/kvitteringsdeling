@@ -209,6 +209,22 @@ function patch(id,p){const r=R.get(id);if(!r)return;R.set(id,merge(r,p));save();
 function fjern(id){const r=R.get(id);R.delete(id);if(D&&!r.demo){D.x[id]=1;saveD()}save();if(cur===id)go(null);draw()}
 function kill(id){const r=R.get(id);fjern(id);toast('Kvitteringen er slettet',()=>{create(id,r);draw()})}
 
+/* Før 31. desember 2026 ble Coop-kvitteringer lest feil: "Antall: 2 stk" ble en egen vare, "Rabatt" ble trukket fra med prisen før rabatt,
+   og den første varen kunne falle ut. Her rettes de som ligger lagret. Resultatet er likt på begge telefonene, og fordelingen av varene røres ikke. */
+const FEILANT=/^antall:? *(\d+) stk\b/i,MANGLER='Vare som ikke ble lest';
+function rettCoop(){let n=0;for(const [id,r] of R){if(r.demo||!/^(obs|extra|coop)/i.test(kjede(r.store)))continue;
+    const alle=Object.entries(r.items).filter(([,x])=>x).map(([i,x])=>({id:i,...x})).sort((a,b)=>a.k-b.k),av=alle.filter(x=>x.o!=='x');
+    const feil=av.filter(x=>FEILANT.test(x.n)||x.p<0&&/^rabatt$/i.test(x.n)),dif=av.filter(x=>x.id.startsWith('diff')&&x.n==='Differanse'),ekte=av.filter(x=>!feil.includes(x)&&!dif.includes(x)),ny={};
+    const rest=r.total==null?0:r.total-ekte.reduce((a,x)=>a+x.p,0),slettet=alle.some(x=>x.o==='x'&&!FEILANT.test(x.n)&&!/^(rabatt|differanse)$/i.test(x.n));
+    // uten feillinjer rettes den bare hvis første vare falt ut da kvitteringen ble lest med den gamle versjonen
+    if(rest<0||!feil.length&&(!(rest>0)||dif.length||slettet||ekte.length<2||!(r.created<1798675200000)||!ekte.every(x=>/^v\d+/.test(x.id))))continue;
+    for(const x of feil){ny[x.id]={o:'x'};const f=ekte.filter(y=>y.k<x.k).at(-1);if(!f||f.h||ekte.some(y=>y!==f&&Math.floor(y.k)===Math.floor(f.k)))continue;const m=FEILANT.exec(x.n);
+      if(m){if((f.q||1)===1&&f.p===+m[1]*x.p)ny[f.id]={...ny[f.id],q:+m[1]}}else if(-x.p>f.p&&!f.ra)ny[f.id]={...ny[f.id],ra:-x.p-f.p}}
+    if(dif.length)dif.forEach((x,i)=>ny[x.id]=i||!rest?{o:'x'}:{p:rest});else if(rest>0&&!slettet&&!r.items.mangler)ny.mangler={n:MANGLER,p:rest,q:1,o:'u',a:false,k:-1};
+    if(!Object.keys(ny).length)continue;R.set(id,merge(r,{items:ny,...(r.rett?{}:{rett:{b:(r.payer==='s'?1:-1)*owed(r),g:!!r.settled}})}));n++}
+  return n}
+const rettSett=()=>lesJ('rett-sett',[]);
+
 /* tegning */
 function draw(){if(dragging)return;const rec=!!cur&&R.has(cur);$('mnd').hidden=!mnd||mnd==='priser'||rec;$('pri').hidden=mnd!=='priser'||rec;rec?drawRec():mnd==='priser'?drawPri():mnd?drawMnd():drawHome()}
 /* krav: "tid:beløp i øre" på hver kvittering det gjelder. Pluss betyr at Ida skylder Sindre. */
@@ -292,7 +308,7 @@ const ordI=n=>{const o=key(String(n).replace(STR,' ').replace(/ä/gi,'a').replac
 const lest=new Map,lestNavn=n=>{let y=lest.get(n);if(!y)lest.set(n,y={ord:ordI(n),m:maal(n)});return y}; // samme navn går igjen, så det leses bare én gang
 const maalT=m=>!m?'':m.los?'løsvekt':m.u==='stk'?m.v+' stk':m.v>=1000?String(m.v/1000).replace('.',',')+' '+m.u:m.v+(m.u==='kg'?' g':' ml');
 // ett kjøp: vanlig pris per stykk uten pant (pris), det som ble betalt (bet), og pris per kilo, liter eller stykk (per)
-function kjop(x,id,r){if(!(x.p>0)||x.h||/^(differanse|pant|rabatt)/i.test(x.n)||!/[a-zæøå]{2}/i.test(x.n))return null;const {ord,m:mm}=lestNavn(x.n);let m=mm;const q=x.q||1,bet=(x.p-(x.pa||0))/q,pris=bet+(x.ra||0)/q;if(!(bet>0))return null;
+function kjop(x,id,r){if(!(x.p>0)||x.h||x.n===MANGLER||/^(differanse|pant|rabatt)/i.test(x.n)||!/[a-zæøå]{2}/i.test(x.n))return null;const {ord,m:mm}=lestNavn(x.n);let m=mm;const q=x.q||1,bet=(x.p-(x.pa||0))/q,pris=bet+(x.ra||0)/q;if(!(bet>0))return null;
   if(x.kg>0)m={v:Math.round(x.kg*1000),u:'kg',los:true};
   return{x,id,r,ord,m,pris,bet,per:m?{u:m.u,p:pris/m.v*(m.u==='stk'?1:1000)}:null,kj:kjede(r.store),k:[...ord].sort().join(' ')+(m?'|'+(m.los?'los':m.v+m.u):'')}}
 const parId=(a,b)=>a<b?a+'\n'+b:b+'\n'+a;
@@ -372,6 +388,8 @@ function tegnKrav(ks){
   const kort=(tittel,tekst,...k)=>{const d=el('div'),r=el('div','row');d.append(el('b','',tittel));if(tekst)d.append(el('p','',tekst));r.append(...k);d.append(r);ut.push(d)};
   // kravet venter allerede i Vipps, så det skal godkjennes der og ikke betales en gang til
   const vl=(b,cr)=>{const a=el('a','vl','Betal i Vipps');a.href='vipps://';a.onclick=()=>{const t=numv(Math.abs(b)),h=`Godkjenn kravet fra ${NAME[cr]} i Vipps.`;toast(h);navigator.clipboard?.writeText(t).then(()=>toast(`${h} ${t} er kopiert.`),()=>{})};return a};
+  const re=[...R].filter(([i,r])=>r.rett&&!r.demo&&!rettSett().includes(i));if(re.length){const g=re.filter(([,r])=>r.rett.g&&r.settled&&ferdig(r)),d=Math.round(g.reduce((a,[i,r])=>a+netto([i])-r.rett.b,0)),cr=d>0?'s':'i',ma=re.filter(([,r])=>r.items.mangler?.o==='u');
+    kort(`${re.length} Coop-${re.length===1?'kvittering':'kvitteringer'} er rettet`,`Appen leste ${re.length===1?'den':'dem'} feil før.${d?` ${NAME[other[cr]]} skylder ${NAME[cr]} ${kr(Math.abs(d))} kr fra kvitteringer som alt er gjort opp. Det er ikke med i summen over.`:''}${ma.length?` På ${ma.length} ${ma.length===1?'kvittering':'kvitteringer'} mangler navnet på én vare, og den må fordeles.`:''}`,...(ma.length?[kn('Fordel varen','',()=>go(ma[0][0]))]:[]),kn('Skjul','q',()=>{ls.set('rett-sett',JSON.stringify([...new Set([...rettSett(),...re.map(x=>x[0])])]));draw()}))}
   const s=sporsmal();if(s){const cr=s.b>0?'s':'i',de=other[cr],v=kr(Math.abs(s.b)),jeg=me===de;
     kort(jeg?`Betalte du ${v} kr til ${NAME[cr]}?`:`Sendte du kravet på ${v} kr til ${NAME[de]}?`,jeg?'':'Da husker appen det til det er betalt.',kn(jeg?'Ja, betalt':'Ja, sendt','',()=>{ls.del('spor');jeg?betalt(s.ids):sendt(s)}),kn('Nei','q',()=>{ls.del('spor');draw()}))}
   for(const k of ks){const cr=k.b>0?'s':'i',de=other[cr],v=kr(Math.abs(k.b)),jeg=me===de,na=netto(k.ids),uf=k.ids.some(i=>tot(R.get(i)).n);
@@ -664,7 +682,7 @@ function synk(){clearTimeout(synkT);if(!D||synker){igjenEtter=synker;return Prom
         if(!her?d.x[x.rid]!==1:lik(her,bv)){if(der){if(!lik(her,der)){R.set(x.rid,der);endret=true}}else if(her){R.delete(x.rid);endret=true}}
         else if(her&&der){const f=bv?flett(bv,her,der):merge(her,der);if(valid(f)&&!lik(f,her)){R.set(x.rid,f);endret=true}}
         d.b[x.rid]={v:der,u:x.u,h:h.slice(-30)}}
-      if(endret)store();if(inn.length)saveD();
+      if(rettCoop())endret=true;if(endret)store();if(inn.length)saveD();
       if(endret){sistEndret=Date.now();
         // fordeler dere samme kvittering samtidig, blir varen du ser på stående til du har valgt
         if(tur?.o==='u'&&R.has(cur)){const its=items(R.get(cur));if(its.some(y=>y.o==='u')&&its.some(y=>y.id===tur.id))act=tur.id}
@@ -790,7 +808,7 @@ $('bwid').onclick=async()=>{const u=location.origin+location.pathname,t=`Lag en 
 Knappene skal være vanlige lenker. Widgeten skal ikke hente data, ikke vise beløp og ikke be om koder eller nøkler. Mørk stil: bakgrunn #0f1115, hvit tekst, blå #2860c4 og rosa #b53571.`;try{await navigator.clipboard.writeText(t);toast('Oppskriften er kopiert. Lim den inn i Claude.')}catch{toast('Kunne ikke kopiere oppskriften')}};
 
 /* oppstart */
-if(ls.get('meg')==='i')me='i';loadD();load();draw();fromHash();visStatus();sjekkVarsel();synk();
+if(ls.get('meg')==='i')me='i';loadD();load();if(!D&&rettCoop())store();draw();fromHash();visStatus();sjekkVarsel();synk();
 addEventListener('storage',e=>{if(e.key===KEY){load();draw()}if(e.key===DKEY&&!synker){loadD();visStatus()}});
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.onmessage=e=>{if(typeof e.data?.apne!=='string')return;if($('dd').open)$('dd').close();const i=e.data.apne;if(i)location.hash='r-'+i;else if(cur||mnd){mnd=null;go(null)}planlegg(0)}}
